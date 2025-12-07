@@ -93,12 +93,13 @@ import pl.akmf.ksef.sdk.client.model.util.SortOrder;
 import pl.akmf.ksef.sdk.client.peppol.PeppolProvidersListResponse;
 import pl.akmf.ksef.sdk.system.SystemKSeFSDKException;
 
+import pl.akmf.ksef.sdk.api.http.SimpleHttpClient;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpRequest;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpResponse;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -226,12 +227,12 @@ public class DefaultKsefClient implements KSeFClient {
     private static final String DELETE = "DELETE";
 
     private final ObjectMapper objectMapper;
-    private final HttpClient apiClient;
+    private final SimpleHttpClient apiClient;
     private final String baseURl;
     private final Duration timeout;
     private final Map<String, String> defaultHeaders;
 
-    public DefaultKsefClient(HttpClient apiClient,
+    public DefaultKsefClient(SimpleHttpClient apiClient,
                              KsefApiProperties ksefApiProperties,
                              ObjectMapper objectMapper) {
         this.apiClient = apiClient;
@@ -256,7 +257,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_AUTHORIZED_SUBJECT_PERMISSION.getUrl(), entityAuthorizationPermissionsGrantRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_AUTHORIZED_SUBJECT_PERMISSION.getUrl(), entityAuthorizationPermissionsGrantRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_AUTHORIZED_SUBJECT_PERMISSION, OperationResponse.class);
     }
@@ -276,7 +277,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_INDIRECT_PERMISSION.getUrl(), grantIndirectEntityPermissionsRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_INDIRECT_PERMISSION.getUrl(), grantIndirectEntityPermissionsRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_INDIRECT_PERMISSION, OperationResponse.class);
     }
@@ -299,7 +300,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(ACCEPT, APPLICATION_JSON);
         headers.put(X_KSEF_FEATURE, "upo-v4-3");
 
-        HttpResponse<byte[]> response = post(BATCH_SESSION_OPEN.getUrl(), openBatchSessionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(BATCH_SESSION_OPEN.getUrl(), openBatchSessionRequest, headers);
 
         return getResponse(response, CREATED, BATCH_SESSION_OPEN, OpenBatchSessionResponse.class);
     }
@@ -322,7 +323,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(ACCEPT, APPLICATION_JSON);
         headers.put(X_KSEF_FEATURE, upoVersion);
 
-        HttpResponse<byte[]> response = post(BATCH_SESSION_OPEN.getUrl(), openBatchSessionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(BATCH_SESSION_OPEN.getUrl(), openBatchSessionRequest, headers);
 
         return getResponse(response, CREATED, BATCH_SESSION_OPEN, OpenBatchSessionResponse.class);
     }
@@ -347,7 +348,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = post(uri, null, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, null, headers);
 
         validResponse(response, NO_CONTENT, BATCH_SESSION_OPEN);
     }
@@ -431,7 +432,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(ACCEPT, APPLICATION_JSON);
         headers.put(X_KSEF_FEATURE, "upo-v4-3");
 
-        HttpResponse<byte[]> response = post(SESSION_OPEN.getUrl(), openOnlineSessionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(SESSION_OPEN.getUrl(), openOnlineSessionRequest, headers);
 
         return getResponse(response, CREATED, SESSION_OPEN, OpenOnlineSessionResponse.class);
     }
@@ -453,7 +454,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(ACCEPT, APPLICATION_JSON);
         headers.put(X_KSEF_FEATURE, upoVersion);
 
-        HttpResponse<byte[]> response = post(SESSION_OPEN.getUrl(), openOnlineSessionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(SESSION_OPEN.getUrl(), openOnlineSessionRequest, headers);
 
         return getResponse(response, CREATED, SESSION_OPEN, OpenOnlineSessionResponse.class);
     }
@@ -479,7 +480,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, null, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, null, headers);
 
         validResponse(response, NO_CONTENT, SESSION_CLOSE);
     }
@@ -507,7 +508,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, sendInvoiceOnlineSessionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, sendInvoiceOnlineSessionRequest, headers);
 
         return getResponse(response, ACCEPTED, SESSION_INVOICE_SEND, SendInvoiceResponse.class);
     }
@@ -525,7 +526,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(CERTIFICATE_LIMIT.getUrl(), headers);
+        SimpleHttpResponse<byte[]> response = get(CERTIFICATE_LIMIT.getUrl(), headers);
 
         return getResponse(response, OK, CERTIFICATE_LIMIT, CertificateLimitsResponse.class);
     }
@@ -543,7 +544,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(CERTIFICATE_ENROLLMENT_DATA.getUrl(), headers);
+        SimpleHttpResponse<byte[]> response = get(CERTIFICATE_ENROLLMENT_DATA.getUrl(), headers);
 
         return getResponse(response, OK, CERTIFICATE_ENROLLMENT_DATA, CertificateEnrollmentsInfoResponse.class);
     }
@@ -564,7 +565,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(CERTIFICATE_ENROLLMENT.getUrl(), enrollCertificateRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(CERTIFICATE_ENROLLMENT.getUrl(), enrollCertificateRequest, headers);
 
         return getResponse(response, ACCEPTED, CERTIFICATE_ENROLLMENT, CertificateEnrollmentResponse.class);
     }
@@ -586,7 +587,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, CERTIFICATE_STATUS, CertificateEnrollmentStatusResponse.class);
     }
@@ -606,7 +607,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(CERTIFICATE_RETRIEVE.getUrl(), certificateListRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(CERTIFICATE_RETRIEVE.getUrl(), certificateListRequest, headers);
 
         return getResponse(response, OK, CERTIFICATE_RETRIEVE, CertificateListResponse.class);
     }
@@ -632,7 +633,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, certificateRevokeRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, certificateRevokeRequest, headers);
         validResponse(response, NO_CONTENT, CERTIFICATE_REVOKE);
     }
 
@@ -659,7 +660,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, queryCertificatesRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, queryCertificatesRequest, headers);
 
         return getResponse(response, OK, CERTIFICATE_METADATA, CertificateMetadataListResponse.class);
     }
@@ -674,7 +675,7 @@ public class DefaultKsefClient implements KSeFClient {
     public AuthenticationChallengeResponse getAuthChallenge() throws ApiException {
         Map<String, String> headers = new HashMap<>();
 
-        HttpResponse<byte[]> response = post(AUTH_CHALLENGE.getUrl(), null, headers);
+        SimpleHttpResponse<byte[]> response = post(AUTH_CHALLENGE.getUrl(), null, headers);
 
         return getResponse(response, OK, AUTH_CHALLENGE, AuthenticationChallengeResponse.class);
     }
@@ -700,7 +701,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, signedXml, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, signedXml, headers);
 
         return getResponse(response, ACCEPTED, AUTH_TOKEN_SIGNATURE, SignatureResponse.class);
     }
@@ -719,7 +720,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(AUTH_KSEF_TOKEN.getUrl(), body, headers);
+        SimpleHttpResponse<byte[]> response = post(AUTH_KSEF_TOKEN.getUrl(), body, headers);
 
         return getResponse(response, ACCEPTED, AUTH_KSEF_TOKEN, SignatureResponse.class);
     }
@@ -745,7 +746,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + authenticationToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, AUTH_TOKEN_STATUS, AuthStatus.class);
     }
@@ -763,7 +764,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + authenticationToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(AUTH_TOKEN_REEDEM.getUrl(), null, headers);
+        SimpleHttpResponse<byte[]> response = post(AUTH_TOKEN_REEDEM.getUrl(), null, headers);
 
         return getResponse(response, OK, AUTH_TOKEN_REEDEM, AuthOperationStatusResponse.class);
     }
@@ -780,7 +781,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + refreshToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(JWT_TOKEN_REFRESH.getUrl(), null, headers);
+        SimpleHttpResponse<byte[]> response = post(JWT_TOKEN_REFRESH.getUrl(), null, headers);
 
         return getResponse(response, OK, JWT_TOKEN_REFRESH, AuthenticationTokenRefreshResponse.class);
     }
@@ -798,7 +799,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = post(JWT_TOKEN_REVOKE.getUrl(), null, headers);
+        SimpleHttpResponse<byte[]> response = post(JWT_TOKEN_REVOKE.getUrl(), null, headers);
 
         validResponse(response, OK, JWT_TOKEN_REVOKE);
     }
@@ -819,7 +820,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, PERMISSION_STATUS, PermissionStatusInfo.class);
     }
@@ -846,7 +847,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, personPermissionsQueryRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, personPermissionsQueryRequest, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_PERSON_PERMISSION, QueryPersonPermissionsResponse.class);
     }
@@ -873,7 +874,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, subunitPermissionsQueryRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, subunitPermissionsQueryRequest, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_SUBUNIT_GRANT, QuerySubunitPermissionsResponse.class);
     }
@@ -900,7 +901,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, request, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, request, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_PERSONAL_GRANTS, QueryPersonalGrantResponse.class);
     }
@@ -924,7 +925,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_ENTITY_ROLES, QueryEntityRolesResponse.class);
     }
@@ -951,7 +952,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, subordinateEntityRolesQueryRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, subordinateEntityRolesQueryRequest, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_SUBORDINATE_PERMISSION, SubordinateEntityRolesQueryResponse.class);
     }
@@ -978,7 +979,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, entityAuthorizationPermissionsQueryRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, entityAuthorizationPermissionsQueryRequest, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_AUTHORIZATIONS_GRANT, QueryEntityAuthorizationPermissionsResponse.class);
     }
@@ -1005,7 +1006,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, euEntityPermissionsQueryRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, euEntityPermissionsQueryRequest, headers);
 
         return getResponse(response, OK, PERMISSION_SEARCH_EU_ENTITY_GRANT, QueryEuEntityPermissionsResponse.class);
     }
@@ -1024,7 +1025,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_EU_ADMINISTRATOR_PERMISSION.getUrl(), euEntityPermissionsGrantRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_EU_ADMINISTRATOR_PERMISSION.getUrl(), euEntityPermissionsGrantRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_EU_ADMINISTRATOR_PERMISSION, OperationResponse.class);
     }
@@ -1044,7 +1045,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_EU_REPRESENTATIVE.getUrl(), grantEUEntityRepresentativePermissionsRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_EU_REPRESENTATIVE.getUrl(), grantEUEntityRepresentativePermissionsRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_EU_REPRESENTATIVE, OperationResponse.class);
     }
@@ -1065,7 +1066,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         validResponse(response, OK, INVOICE_DOWNLOAD_BY_KSEF);
 
@@ -1101,7 +1102,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, invoiceQueryFilters, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, invoiceQueryFilters, headers);
 
         return getResponse(response, OK, INVOICE_QUERY_METADATA, QueryInvoiceMetadataResponse.class);
     }
@@ -1134,7 +1135,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(uri, invoiceQueryFilters, headers);
+        SimpleHttpResponse<byte[]> response = post(uri, invoiceQueryFilters, headers);
 
         return getResponse(response, OK, INVOICE_QUERY_METADATA, QueryInvoiceMetadataResponse.class);
     }
@@ -1155,7 +1156,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(INVOICE_EXPORT_INIT.getUrl(), invoiceExportRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(INVOICE_EXPORT_INIT.getUrl(), invoiceExportRequest, headers);
 
         return getResponse(response, CREATED, INVOICE_EXPORT_INIT, InitAsyncInvoicesQueryResponse.class);
     }
@@ -1181,7 +1182,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, INVOICE_EXPORT_STATUS, InvoiceExportStatus.class);
     }
@@ -1200,7 +1201,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_INVOICE_SUBJECT_PERMISSION.getUrl(), grantEntityPermissionsRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_INVOICE_SUBJECT_PERMISSION.getUrl(), grantEntityPermissionsRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_INVOICE_SUBJECT_PERMISSION, OperationResponse.class);
     }
@@ -1222,7 +1223,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, SESSION_STATUS, SessionStatusResponse.class);
     }
@@ -1248,7 +1249,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, SESSION_INVOICE_GET_BY_REFERENCE_NUMBER, SessionInvoiceStatusResponse.class);
     }
@@ -1274,7 +1275,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         validResponse(response, OK, SESSION_INVOICE_UPO_BY_INVOICE_REFERENCE);
 
@@ -1306,7 +1307,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         validResponse(response, OK, SESSION_INVOICE_UPO_BY_KSEF);
 
@@ -1345,7 +1346,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         validResponse(response, OK, SESSION_UPO);
 
@@ -1385,7 +1386,7 @@ public class DefaultKsefClient implements KSeFClient {
             headers.put(CONTINUATION_TOKEN, continuationToken);
         }
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, SESSION_INVOICE, SessionInvoicesResponse.class);
     }
@@ -1419,7 +1420,7 @@ public class DefaultKsefClient implements KSeFClient {
             headers.put(CONTINUATION_TOKEN, continuationToken);
         }
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, SESSION_INVOICE_FAILED, SessionInvoicesResponse.class);
     }
@@ -1488,7 +1489,7 @@ public class DefaultKsefClient implements KSeFClient {
             headers.put(CONTINUATION_TOKEN, continuationToken);
         }
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
         return getResponse(response, OK, SESSION_LIST, SessionsQueryResponse.class);
     }
 
@@ -1517,7 +1518,7 @@ public class DefaultKsefClient implements KSeFClient {
             headers.put(CONTINUATION_TOKEN, continuationToken);
 
         }
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, SESSION_ACTIVE_SESSIONS, AuthenticationListResponse.class);
     }
@@ -1533,7 +1534,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = delete(SESSION_REVOKE_CURRENT_SESSION.getUrl(), headers);
+        SimpleHttpResponse<byte[]> response = delete(SESSION_REVOKE_CURRENT_SESSION.getUrl(), headers);
 
         validResponse(response, NO_CONTENT, SESSION_REVOKE_CURRENT_SESSION);
     }
@@ -1554,7 +1555,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         validResponse(response, NO_CONTENT, SESSION_REVOKE_SESSION);
     }
@@ -1576,7 +1577,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, PEPPOL_QUERY, PeppolProvidersListResponse.class);
     }
@@ -1594,7 +1595,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, LIMIT_CONTEXT, GetContextLimitResponse.class);
     }
@@ -1614,7 +1615,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, LIMIT_SUBJECT_CERTIFICATE, GetSubjectLimitResponse.class);
     }
@@ -1634,7 +1635,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = LIMIT_CONTEXT_CHANGE_TEST.getUrl();
-        HttpResponse<byte[]> response = post(url, changeContextLimitRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, changeContextLimitRequest, headers);
 
         validResponse(response, OK, LIMIT_CONTEXT_CHANGE_TEST);
     }
@@ -1654,7 +1655,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = LIMIT_SUBJECT_CERTIFICATE_CHANGE_TEST.getUrl();
-        HttpResponse<byte[]> response = post(url, changeSubjectCertificateLimitRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, changeSubjectCertificateLimitRequest, headers);
 
         validResponse(response, OK, LIMIT_SUBJECT_CERTIFICATE_CHANGE_TEST);
     }
@@ -1674,7 +1675,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         validResponse(response, OK, LIMIT_CONTEXT_RESET_TEST);
     }
@@ -1690,7 +1691,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         validResponse(response, OK, LIMIT_SUBJECT_CERTIFICATE_RESET_TEST);
     }
@@ -1707,7 +1708,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_SUBJECT_CREATE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataSubjectCreateRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataSubjectCreateRequest, headers);
 
         validResponse(response, OK, TEST_SUBJECT_CREATE);
     }
@@ -1724,7 +1725,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_SUBJECT_DELETE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataSubjectRemoveRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataSubjectRemoveRequest, headers);
 
         validResponse(response, OK, TEST_SUBJECT_DELETE);
     }
@@ -1741,7 +1742,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_PERSON_CREATE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataPersonCreateRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataPersonCreateRequest, headers);
 
         validResponse(response, OK, TEST_PERSON_CREATE);
     }
@@ -1758,7 +1759,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_PERSON_DELETE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataPersonRemoveRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataPersonRemoveRequest, headers);
 
         validResponse(response, OK, TEST_PERSON_DELETE);
     }
@@ -1777,7 +1778,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, GET_RATE_LIMIT, GetRateLimitResponse.class);
     }
@@ -1794,7 +1795,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_PERMISSION.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataPermissionRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataPermissionRequest, headers);
 
         validResponse(response, OK, TEST_PERMISSION);
     }
@@ -1811,7 +1812,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_PERMISSION_REVOKE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataPermissionRemoveRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataPermissionRemoveRequest, headers);
 
         validResponse(response, OK, TEST_PERMISSION_REVOKE);
     }
@@ -1828,7 +1829,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_ATTACHMENT.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataAttachmentRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataAttachmentRequest, headers);
 
         validResponse(response, OK, TEST_ATTACHMENT);
     }
@@ -1845,7 +1846,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
 
         String url = TEST_ATTACHMENT_REVOKE.getUrl();
-        HttpResponse<byte[]> response = post(url, testDataAttachmentRemoveRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(url, testDataAttachmentRemoveRequest, headers);
 
         validResponse(response, OK, TEST_ATTACHMENT_REVOKE);
     }
@@ -1865,7 +1866,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_PERSON_PERMISSION.getUrl(), grantPersonPermissionsRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_PERSON_PERMISSION.getUrl(), grantPersonPermissionsRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_PERSON_PERMISSION, OperationResponse.class);
     }
@@ -1885,7 +1886,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(GRANT_SUBUNIT_PERMISSION.getUrl(), subunitPermissionsGrantRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(GRANT_SUBUNIT_PERMISSION.getUrl(), subunitPermissionsGrantRequest, headers);
 
         return getResponse(response, ACCEPTED, GRANT_SUBUNIT_PERMISSION, OperationResponse.class);
     }
@@ -1907,7 +1908,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         return getResponse(response, ACCEPTED, PERMISSION_REVOKE_COMMON, OperationResponse.class);
     }
@@ -1929,7 +1930,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         return getResponse(response, ACCEPTED, PERMISSION_REVOKE_AUTHORIZATION, OperationResponse.class);
     }
@@ -1949,7 +1950,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(PERMISSION_ATTACHMENT_STATUS.getUrl(), headers);
+        SimpleHttpResponse<byte[]> response = get(PERMISSION_ATTACHMENT_STATUS.getUrl(), headers);
 
         return getResponse(response, OK, PERMISSION_ATTACHMENT_STATUS, PermissionAttachmentStatusResponse.class);
     }
@@ -1968,7 +1969,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(CONTENT_TYPE, APPLICATION_JSON);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = post(TOKEN_GENERATE.getUrl(), ksefTokenRequest, headers);
+        SimpleHttpResponse<byte[]> response = post(TOKEN_GENERATE.getUrl(), ksefTokenRequest, headers);
 
         return getResponse(response, ACCEPTED, TOKEN_GENERATE, GenerateTokenResponse.class);
     }
@@ -2018,7 +2019,7 @@ public class DefaultKsefClient implements KSeFClient {
             headers.put(CONTINUATION_TOKEN, continuationToken);
 
         }
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, TOKEN_LIST, QueryTokensResponse.class);
     }
@@ -2039,7 +2040,7 @@ public class DefaultKsefClient implements KSeFClient {
         headers.put(AUTHORIZATION, BEARER + accessToken);
         headers.put(ACCEPT, APPLICATION_JSON);
 
-        HttpResponse<byte[]> response = get(uri, headers);
+        SimpleHttpResponse<byte[]> response = get(uri, headers);
 
         return getResponse(response, OK, TOKEN_STATUS, AuthenticationToken.class);
     }
@@ -2060,7 +2061,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
         headers.put(AUTHORIZATION, BEARER + accessToken);
 
-        HttpResponse<byte[]> response = delete(uri, headers);
+        SimpleHttpResponse<byte[]> response = delete(uri, headers);
 
         validResponse(response, NO_CONTENT, TOKEN_REVOKE);
     }
@@ -2077,7 +2078,7 @@ public class DefaultKsefClient implements KSeFClient {
         Map<String, String> headers = new HashMap<>();
 
         headers.put(ACCEPT, APPLICATION_JSON);
-        HttpResponse<byte[]> response = get(SECURITY_PUBLIC_KEY_CERTIFICATE.getUrl(), headers);
+        SimpleHttpResponse<byte[]> response = get(SECURITY_PUBLIC_KEY_CERTIFICATE.getUrl(), headers);
 
         validResponse(response, OK, SECURITY_PUBLIC_KEY_CERTIFICATE);
 
@@ -2092,106 +2093,93 @@ public class DefaultKsefClient implements KSeFClient {
         }
     }
 
-    private HttpResponse<byte[]> get(String uri, Map<String, String> headers) {
-        HttpRequest request = buildRequest(uri, GET, null, headers);
-
-        return sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
+    private SimpleHttpResponse<byte[]> get(String uri, Map<String, String> headers) {
+        SimpleHttpRequest request = buildRequest(uri, GET, (byte[]) null, headers);
+        return sendHttpRequest(request);
     }
 
-    private HttpResponse<byte[]> post(String uri, Object body, Map<String, String> headers) throws SystemKSeFSDKException {
+    private SimpleHttpResponse<byte[]> post(String uri, Object body, Map<String, String> headers) throws SystemKSeFSDKException {
         try {
-            HttpRequest request = buildRequest(uri, POST, body, headers);
-
-            return sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
+            SimpleHttpRequest request = buildRequest(uri, POST, body, headers);
+            return sendHttpRequest(request);
         } catch (IOException e) {
             throw new SystemKSeFSDKException(e.getMessage(), e);
         }
     }
 
-    private HttpResponse<byte[]> delete(String uri, Map<String, String> headers) throws SystemKSeFSDKException {
-        HttpRequest request = buildRequest(uri, DELETE, null, headers);
-        return sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
+    private SimpleHttpResponse<byte[]> delete(String uri, Map<String, String> headers) throws SystemKSeFSDKException {
+        SimpleHttpRequest request = buildRequest(uri, DELETE, (byte[]) null, headers);
+        return sendHttpRequest(request);
     }
 
-    private HttpRequest buildRequest(String uri, String method, byte[] body, Map<String, String> additionalHeaders) {
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
+    private SimpleHttpRequest buildRequest(String uri, String method, byte[] body, Map<String, String> additionalHeaders) {
+        SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
                 .uri(URI.create(baseURl + uri))
-                .timeout(timeout);
+                .timeout(timeout.toMillis());
 
-        defaultHeaders.forEach(builder::header);
+        for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
 
-        additionalHeaders.forEach(builder::header);
+        for (Map.Entry<String, String> header : additionalHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+
         switch (method.toUpperCase()) {
             case GET:
                 builder.GET();
                 break;
             case POST:
-                builder.POST(HttpRequest.BodyPublishers.ofByteArray(body));
+                builder.POST(body);
                 break;
             case PUT:
-                builder.PUT(HttpRequest.BodyPublishers.ofByteArray(body));
+                builder.PUT(body);
                 break;
             case DELETE:
                 builder.DELETE();
                 break;
             default:
-                builder.method(method, HttpRequest.BodyPublishers.ofByteArray(body));
+                builder.method(method, body);
         }
 
         return builder.build();
     }
 
-    private HttpRequest buildRequest(String uri, String method, Object body, Map<String, String> additionalHeaders) throws JsonProcessingException {
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
+    private SimpleHttpRequest buildRequest(String uri, String method, Object body, Map<String, String> additionalHeaders) throws JsonProcessingException {
+        SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
                 .uri(URI.create(baseURl + uri))
-                .timeout(timeout);
+                .timeout(timeout.toMillis());
 
-        defaultHeaders.forEach(builder::header);
+        for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
 
-        additionalHeaders.forEach(builder::header);
+        for (Map.Entry<String, String> header : additionalHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
 
+        byte[] bodyBytes = null;
         if (body instanceof String) {
-            String stringBody = (String) body;
-            switch (method.toUpperCase()) {
-                case GET:
-                    builder.GET();
-                    break;
-                case POST:
-                    builder.POST(HttpRequest.BodyPublishers.ofString(stringBody));
-                    break;
-                case PUT:
-                    builder.PUT(HttpRequest.BodyPublishers.ofString(stringBody));
-                    break;
-                case DELETE:
-                    builder.DELETE();
-                    break;
-                default:
-                    builder.method(method, HttpRequest.BodyPublishers.ofString(stringBody));
-            }
-        } else {
-            switch (method.toUpperCase()) {
-                case GET:
-                    builder.GET();
-                    break;
-                case POST:
-                    builder.POST(body != null ?
-                            HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)) :
-                            HttpRequest.BodyPublishers.noBody());
-                    break;
-                case PUT:
-                    builder.PUT(body != null ?
-                            HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)) :
-                            HttpRequest.BodyPublishers.noBody());
-                    break;
-                case DELETE:
-                    builder.DELETE();
-                    break;
-                default:
-                    builder.method(method, body != null ?
-                            HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)) :
-                            HttpRequest.BodyPublishers.noBody());
-            }
+            bodyBytes = ((String) body).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        } else if (body != null) {
+            bodyBytes = objectMapper.writeValueAsBytes(body);
+        }
 
+        switch (method.toUpperCase()) {
+            case GET:
+                builder.GET();
+                break;
+            case POST:
+                builder.POST(bodyBytes);
+                break;
+            case PUT:
+                builder.PUT(bodyBytes);
+                break;
+            case DELETE:
+                builder.DELETE();
+                break;
+            default:
+                builder.method(method, bodyBytes);
         }
 
         return builder.build();
@@ -2199,6 +2187,7 @@ public class DefaultKsefClient implements KSeFClient {
 
     /**
      * Wysyłka strumieniowa pojedyńczego partu
+     * Note: Stream is read fully into byte[] for Java 8 compatibility.
      *
      * @param part         (required)
      * @param responsePart (required)
@@ -2208,26 +2197,49 @@ public class DefaultKsefClient implements KSeFClient {
     public void singleBatchPartSendingProcessByStream(BatchPartStreamSendingInfo part,
                                                       PackagePartSignatureInitResponseType responsePart,
                                                       List<String> errors) {
-        InputStream dataStream = part.getDataStream();
-        Map<String, String> headers = new HashMap<>();
-        headers.put(CONTENT_TYPE, OCTET_STREAM);
-        String url = responsePart.getUrl().toString().replace(baseURl, "");
+        try {
+            // Read stream into byte array for Java 8 compatibility
+            InputStream dataStream = part.getDataStream();
+            byte[] data = readAllBytes(dataStream);
 
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
-                .uri(URI.create(baseURl + url))
-                .timeout(timeout);
+            Map<String, String> headers = new HashMap<>();
+            headers.put(CONTENT_TYPE, OCTET_STREAM);
+            String url = responsePart.getUrl().toString().replace(baseURl, "");
 
-        defaultHeaders.forEach(builder::header);
-        headers.forEach(builder::header);
-        responsePart.getHeaders().forEach(builder::header);
+            SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
+                    .uri(URI.create(baseURl + url))
+                    .timeout(timeout.toMillis());
 
-        builder.PUT(HttpRequest.BodyPublishers.fromPublisher(HttpRequest.BodyPublishers.ofInputStream(() -> dataStream), part.getMetadata().getFileSize()));
-        HttpRequest request = builder.build();
+            for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
+                builder.header(header.getKey(), header.getValue());
+            }
+            for (Map.Entry<String, String> header : headers.entrySet()) {
+                builder.header(header.getKey(), header.getValue());
+            }
+            for (Map.Entry<String, String> header : responsePart.getHeaders().entrySet()) {
+                builder.header(header.getKey(), header.getValue());
+            }
 
-        HttpResponse<byte[]> responseResult = sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
-        if (CREATED.getCode() != responseResult.statusCode()) {
-            errors.add("Error sends part " + responsePart.getOrdinalNumber() + ": " + responseResult.statusCode());
+            builder.PUT(data);
+            SimpleHttpRequest request = builder.build();
+
+            SimpleHttpResponse<byte[]> responseResult = sendHttpRequest(request);
+            if (CREATED.getCode() != responseResult.statusCode()) {
+                errors.add("Error sends part " + responsePart.getOrdinalNumber() + ": " + responseResult.statusCode());
+            }
+        } catch (IOException e) {
+            errors.add("Error reading stream for part " + responsePart.getOrdinalNumber() + ": " + e.getMessage());
         }
+    }
+
+    private byte[] readAllBytes(InputStream inputStream) throws IOException {
+        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+        byte[] data = new byte[8192];
+        int bytesRead;
+        while ((bytesRead = inputStream.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, bytesRead);
+        }
+        return buffer.toByteArray();
     }
 
     /**
@@ -2247,18 +2259,24 @@ public class DefaultKsefClient implements KSeFClient {
 
         String url = responsePart.getUrl().toString().replace(baseURl, "");
 
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
+        SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
                 .uri(URI.create(baseURl + url))
-                .timeout(timeout);
+                .timeout(timeout.toMillis());
 
-        defaultHeaders.forEach(builder::header);
-        responsePart.getHeaders().forEach(builder::header);
+        for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+        for (Map.Entry<String, String> header : responsePart.getHeaders().entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+        for (Map.Entry<String, String> header : headers.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
 
-        headers.forEach(builder::header);
-        builder.PUT(HttpRequest.BodyPublishers.ofByteArray(fileBytes));
-        HttpRequest request = builder.build();
+        builder.PUT(fileBytes);
+        SimpleHttpRequest request = builder.build();
 
-        HttpResponse<byte[]> responseResult = sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
+        SimpleHttpResponse<byte[]> responseResult = sendHttpRequest(request);
         if (CREATED.getCode() != responseResult.statusCode()) {
             errors.add("Error sends part " + responsePart.getOrdinalNumber() + ": " + responseResult.statusCode());
         }
@@ -2274,16 +2292,18 @@ public class DefaultKsefClient implements KSeFClient {
     public byte[] downloadPackagePart(InvoicePackagePart part) {
         String url = part.getUrl().toString().replace(baseURl, "");
 
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
+        SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
                 .uri(URI.create(baseURl + url))
-                .timeout(timeout);
+                .timeout(timeout.toMillis());
 
-        defaultHeaders.forEach(builder::header);
+        for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
 
         builder.GET();
-        HttpRequest request = builder.build();
+        SimpleHttpRequest request = builder.build();
 
-        HttpResponse<byte[]> response = sendHttpRequest(request, HttpResponse.BodyHandlers.ofByteArray());
+        SimpleHttpResponse<byte[]> response = sendHttpRequest(request);
 
         return new ApiResponse<>(
                 response.statusCode(),
@@ -2292,16 +2312,16 @@ public class DefaultKsefClient implements KSeFClient {
         ).getData();
     }
 
-    protected HttpResponse<byte[]> sendHttpRequest(HttpRequest request, HttpResponse.BodyHandler<byte[]> bodyHandler) {
+    protected SimpleHttpResponse<byte[]> sendHttpRequest(SimpleHttpRequest request) {
         try {
-            return apiClient.send(request, bodyHandler);
-        } catch (IOException | InterruptedException e) {
+            return apiClient.send(request);
+        } catch (IOException e) {
             throw new SystemKSeFSDKException(e.getMessage(), e);
         }
     }
 
 
-    private <T> T getResponse(HttpResponse<byte[]> response,
+    private <T> T getResponse(SimpleHttpResponse<byte[]> response,
                               HttpStatus expectedStatus,
                               Url operation,
                               Class<T> classType) throws ApiException {
@@ -2317,7 +2337,7 @@ public class DefaultKsefClient implements KSeFClient {
         }
     }
 
-    private void validResponse(HttpResponse<byte[]> response,
+    private void validResponse(SimpleHttpResponse<byte[]> response,
                                HttpStatus expectedStatus,
                                Url operation) throws ApiException {
         try {

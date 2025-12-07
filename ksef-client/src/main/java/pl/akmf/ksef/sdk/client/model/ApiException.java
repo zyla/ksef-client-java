@@ -1,10 +1,10 @@
 package pl.akmf.ksef.sdk.client.model;
 
-import java.net.http.HttpHeaders;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpHeaders;
 
 public class ApiException extends Exception {
     private final int code;
-    private final transient HttpHeaders responseHeaders;
+    private final transient SimpleHttpHeaders responseHeaders;
     private final transient ExceptionResponse exceptionResponse;
     @Deprecated
     private String responseBody;
@@ -30,7 +30,7 @@ public class ApiException extends Exception {
         this.exceptionResponse = null;
     }
 
-    public ApiException(int code, String message, HttpHeaders responseHeaders, ExceptionResponse exceptionResponse) {
+    public ApiException(int code, String message, SimpleHttpHeaders responseHeaders, ExceptionResponse exceptionResponse) {
         super(message);
         this.code = code;
         this.exceptionResponse = exceptionResponse;
@@ -45,7 +45,7 @@ public class ApiException extends Exception {
         return exceptionResponse;
     }
 
-    public HttpHeaders getResponseHeaders() {
+    public SimpleHttpHeaders getResponseHeaders() {
         return responseHeaders;
     }
 
