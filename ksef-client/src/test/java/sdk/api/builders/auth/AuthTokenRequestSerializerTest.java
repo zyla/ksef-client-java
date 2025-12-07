@@ -7,6 +7,7 @@ import pl.akmf.ksef.sdk.api.builders.auth.AuthTokenRequestSerializer;
 import pl.akmf.ksef.sdk.client.model.xml.AuthTokenRequest;
 import pl.akmf.ksef.sdk.client.model.xml.SubjectIdentifierTypeEnum;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -36,12 +37,12 @@ public class AuthTokenRequestSerializerTest {
                 .withChallenge("222-222-2222-2222")
                 .withContextNip( "111111111")
                 .withSubjectType(SubjectIdentifierTypeEnum.CERTIFICATE_SUBJECT)
-                .withAuthorizationPolicy(List.of("321"), List.of("range"), List.of("mask"))
+                .withAuthorizationPolicy(Arrays.asList("321"), Arrays.asList("range"), Arrays.asList("mask"))
                 .build();
 
 
         //when: replace xml tags
-        var parseXml = AuthTokenRequestSerializer.authTokenRequestSerializer(authTokenRequest);
+        String parseXml = AuthTokenRequestSerializer.authTokenRequestSerializer(authTokenRequest);
 
         //then:
         assertEquals(EXPECTED_XML_VALUE, parseXml);

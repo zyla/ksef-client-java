@@ -3,6 +3,7 @@ package pl.akmf.ksef.sdk.api;
 import org.apache.commons.lang3.StringUtils;
 import pl.akmf.ksef.sdk.api.http.SimpleHttpResponse;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -30,9 +31,9 @@ public class HttpUtils {
                     url.append("&");
                 }
 
-                url.append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8));
+                url.append(encodeUrl(entry.getKey()));
                 url.append("=");
-                url.append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
+                url.append(encodeUrl(entry.getValue()));
                 first = false;
 
             }
@@ -56,14 +57,23 @@ public class HttpUtils {
                     url.append("&");
                 }
 
-                url.append(URLEncoder.encode(keyValue.getKey(), StandardCharsets.UTF_8));
+                url.append(encodeUrl(keyValue.getKey()));
                 url.append("=");
-                url.append(URLEncoder.encode(keyValue.getValue(), StandardCharsets.UTF_8));
+                url.append(encodeUrl(keyValue.getValue()));
                 first = false;
 
             }
         }
         return url.toString();
+    }
+
+    private static String encodeUrl(String value) {
+        try {
+            return URLEncoder.encode(value, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is always supported, this should never happen
+            throw new RuntimeException("UTF-8 encoding not supported", e);
+        }
     }
 
     public static boolean isValidResponse(SimpleHttpResponse<byte[]> response,

@@ -2,7 +2,7 @@ package pl.akmf.ksef.sdk.client.model.session.batch;
 
 public class BatchFilePartInfo {
     private int ordinalNumber;
-    @Deprecated(since = "planowane usunięcie: 2025-12-05")
+    @Deprecated // planowane usunięcie: 2025-12-05
     private String fileName;
     private long fileSize;
     private String fileHash;

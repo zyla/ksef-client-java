@@ -17,8 +17,9 @@ import pl.akmf.ksef.sdk.client.interfaces.SignatureService;
 import pl.akmf.ksef.sdk.sign.LocalSigningContext;
 import pl.akmf.ksef.sdk.sign.SignContextProvider;
 
-import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
@@ -42,9 +43,19 @@ public class DefaultSignatureService implements SignatureService {
         SignatureValue signatureValue = signContextProvider.createSignatureValue(dataToSign, signatureCertificate, privateKey);
 
         DSSDocument signedDocument = service.signDocument(toSignDocument, parameters, signatureValue);
-        try (ByteArrayInputStream byteArrayInputStream = (ByteArrayInputStream) signedDocument.openStream()) {
-            return new String(byteArrayInputStream.readAllBytes(), StandardCharsets.UTF_8);
+        try (InputStream inputStream = signedDocument.openStream()) {
+            return new String(readAllBytes(inputStream), StandardCharsets.UTF_8);
         }
+    }
+
+    private byte[] readAllBytes(InputStream inputStream) throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        byte[] data = new byte[8192];
+        int bytesRead;
+        while ((bytesRead = inputStream.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, bytesRead);
+        }
+        return buffer.toByteArray();
     }
 
     private XAdESSignatureParameters prepareParameters(X509Certificate x509Certificate, PrivateKey privateKey) {
