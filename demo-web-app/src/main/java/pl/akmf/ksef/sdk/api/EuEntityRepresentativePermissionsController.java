@@ -9,8 +9,10 @@ import pl.akmf.ksef.sdk.api.builders.permission.euentityrepresentative.GrantEUEn
 import pl.akmf.ksef.sdk.client.model.ApiException;
 import pl.akmf.ksef.sdk.client.model.permission.OperationResponse;
 import pl.akmf.ksef.sdk.client.model.permission.euentity.EuEntityPermissionType;
+import pl.akmf.ksef.sdk.client.model.permission.euentity.GrantEUEntityRepresentativePermissionsRequest;
 import pl.akmf.ksef.sdk.client.model.permission.euentity.SubjectIdentifier;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static pl.akmf.ksef.sdk.client.Headers.AUTHORIZATION;
@@ -23,9 +25,9 @@ public class EuEntityRepresentativePermissionsController {
     @PostMapping(value = "/grant-eu-entity-representative-permissions")
     public OperationResponse grantPermissionsEntity(@RequestBody SubjectIdentifier subjectIdentifier,
                                                     @RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException {
-        var request = new GrantEUEntityRepresentativePermissionsRequestBuilder()
+        GrantEUEntityRepresentativePermissionsRequest request = new GrantEUEntityRepresentativePermissionsRequestBuilder()
                 .withSubjectIdentifier(subjectIdentifier)
-                .withPermissions(List.of(EuEntityPermissionType.INVOICE_READ, EuEntityPermissionType.INVOICE_WRITE))
+                .withPermissions(Arrays.asList(EuEntityPermissionType.INVOICE_READ, EuEntityPermissionType.INVOICE_WRITE))
                 .withDescription("Representative access")
                 .build();
 

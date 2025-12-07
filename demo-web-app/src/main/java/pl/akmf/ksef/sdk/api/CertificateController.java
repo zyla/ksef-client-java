@@ -21,6 +21,7 @@ import pl.akmf.ksef.sdk.client.model.certificate.CertificateRevokeRequest;
 import pl.akmf.ksef.sdk.client.model.certificate.CertificateType;
 import pl.akmf.ksef.sdk.client.model.certificate.CsrResult;
 import pl.akmf.ksef.sdk.client.model.certificate.QueryCertificatesRequest;
+import pl.akmf.ksef.sdk.client.model.certificate.SendCertificateEnrollmentRequest;
 
 import java.time.OffsetDateTime;
 
@@ -49,7 +50,7 @@ public class CertificateController {
         CsrResult csr = defaultCryptographyService.generateCsrWithRsa(certificateEnrollmentsInfoResponse);
 
         //stworzenie requesta
-        var request = new SendCertificateEnrollmentRequestBuilder()
+        SendCertificateEnrollmentRequest request = new SendCertificateEnrollmentRequestBuilder()
                 .withCertificateName("certificateName")
                 .withCsr(csr.csr())
                 .withCertificateType(CertificateType.AUTHENTICATION)

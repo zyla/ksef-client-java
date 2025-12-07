@@ -1,23 +1,22 @@
 package pl.akmf.ksef.sdk.util;
 
-import java.net.http.HttpClient;
+import pl.akmf.ksef.sdk.api.http.HttpURLConnectionClient;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpClient;
 
 public class HttpClientBuilder {
 
     private HttpClientBuilder() {
     }
 
-    public static HttpClient.Builder createHttpBuilder(HttpClientConfig config) {
-        HttpClient.Builder builder = HttpClient.newBuilder()
-                .connectTimeout(config.getConnectTimeout())
-                .followRedirects(config.getFollowRedirects())
-                .executor(config.getExecutor())
-                .version(config.getVersion());
+    public static SimpleHttpClient createHttpClient(HttpClientConfig config) {
+        HttpURLConnectionClient.Builder builder = HttpURLConnectionClient.builder()
+                .connectTimeout(config.getConnectTimeoutMs())
+                .readTimeout(config.getReadTimeoutMs());
 
-        if (config.getProxySelector() != null) {
-            builder.proxy(config.getProxySelector());
+        if (config.getProxy() != null) {
+            builder.proxy(config.getProxy());
         }
 
-        return builder;
+        return builder.build();
     }
 }

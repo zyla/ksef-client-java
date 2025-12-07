@@ -1,6 +1,6 @@
 package pl.akmf.ksef.sdk;
 
-import jakarta.xml.bind.JAXBException;
+import javax.xml.bind.JAXBException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

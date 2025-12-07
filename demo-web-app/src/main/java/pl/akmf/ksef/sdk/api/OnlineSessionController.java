@@ -15,7 +15,10 @@ import pl.akmf.ksef.sdk.client.model.session.FormCode;
 import pl.akmf.ksef.sdk.client.model.session.SchemaVersion;
 import pl.akmf.ksef.sdk.client.model.session.SessionValue;
 import pl.akmf.ksef.sdk.client.model.session.SystemCode;
+import pl.akmf.ksef.sdk.client.model.session.FileMetadata;
+import pl.akmf.ksef.sdk.client.model.session.online.OpenOnlineSessionRequest;
 import pl.akmf.ksef.sdk.client.model.session.online.OpenOnlineSessionResponse;
+import pl.akmf.ksef.sdk.client.model.session.online.SendInvoiceOnlineSessionRequest;
 import pl.akmf.ksef.sdk.client.model.session.online.SendInvoiceResponse;
 
 import java.io.IOException;
@@ -46,7 +49,7 @@ public class OnlineSessionController {
         encryptionData = defaultCryptographyService.getEncryptionData();
 
         //stworzenie zapytania
-        var request = new OpenOnlineSessionRequestBuilder()
+        OpenOnlineSessionRequest request = new OpenOnlineSessionRequestBuilder()
                 .withFormCode(new FormCode(SystemCode.FA_2, SchemaVersion.VERSION_1_0E,  SessionValue.FA))
                 .withEncryptionInfo(encryptionData.encryptionInfo())
                 .build();
@@ -68,22 +71,22 @@ public class OnlineSessionController {
                                                              @RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException, IOException {
         //read example invoice
         String invoicePath = "demo-web-app/src/main/resources/xml/invoices/sample/invoice-template.xml";
-        String invoiceTemplate = Files.readString(Paths.get(invoicePath), StandardCharsets.UTF_8)
+        String invoiceTemplate = new String(Files.readAllBytes(Paths.get(invoicePath)), StandardCharsets.UTF_8)
                 .replace("#nip#", contextIdentifier)
                 .replace("#invoicing_date#", LocalDate.of(2025, 6, 15).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")))
                 .replace("#invoice_number#", UUID.randomUUID().toString());
-        var invoice = invoiceTemplate.getBytes(StandardCharsets.UTF_8);
+        byte[] invoice = invoiceTemplate.getBytes(StandardCharsets.UTF_8);
 
         //encrypt invoice
-        var encryptedInvoice = defaultCryptographyService.encryptBytesWithAES256(invoice,
+        byte[] encryptedInvoice = defaultCryptographyService.encryptBytesWithAES256(invoice,
                 encryptionData.cipherKey(),
                 encryptionData.cipherIv());
 
-        var invoiceMetadata = defaultCryptographyService.getMetaData(invoice);
-        var encryptedInvoiceMetadata = defaultCryptographyService.getMetaData(encryptedInvoice);
+        FileMetadata invoiceMetadata = defaultCryptographyService.getMetaData(invoice);
+        FileMetadata encryptedInvoiceMetadata = defaultCryptographyService.getMetaData(encryptedInvoice);
 
         //prepare request
-        var sendInvoiceRequest = new SendInvoiceOnlineSessionRequestBuilder()
+        SendInvoiceOnlineSessionRequest sendInvoiceRequest = new SendInvoiceOnlineSessionRequestBuilder()
                 .withInvoiceHash(invoiceMetadata.getHashSHA())
                 .withInvoiceSize(invoiceMetadata.getFileSize())
                 .withEncryptedInvoiceHash(encryptedInvoiceMetadata.getHashSHA())
@@ -109,22 +112,22 @@ public class OnlineSessionController {
                                                        @RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException, IOException {
         //read example invoice
         String invoicePath = "demo-web-app/src/main/resources/xml/invoices/sample/invoice-template.xml";
-        String invoiceTemplate = Files.readString(Paths.get(invoicePath), StandardCharsets.UTF_8)
+        String invoiceTemplate = new String(Files.readAllBytes(Paths.get(invoicePath)), StandardCharsets.UTF_8)
                 .replace("#nip#", contextIdentifier)
                 .replace("#invoicing_date#", LocalDate.of(2025, 6, 15).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")))
                 .replace("#invoice_number#", UUID.randomUUID().toString());
-        var invoice = invoiceTemplate.getBytes(StandardCharsets.UTF_8);
+        byte[] invoice = invoiceTemplate.getBytes(StandardCharsets.UTF_8);
 
         //encrypt invoice
-        var encryptedInvoice = defaultCryptographyService.encryptBytesWithAES256(invoice,
+        byte[] encryptedInvoice = defaultCryptographyService.encryptBytesWithAES256(invoice,
                 encryptionData.cipherKey(),
                 encryptionData.cipherIv());
 
-        var invoiceMetadata = defaultCryptographyService.getMetaData(invoice);
-        var encryptedInvoiceMetadata = defaultCryptographyService.getMetaData(encryptedInvoice);
+        FileMetadata invoiceMetadata = defaultCryptographyService.getMetaData(invoice);
+        FileMetadata encryptedInvoiceMetadata = defaultCryptographyService.getMetaData(encryptedInvoice);
 
         //prepare request
-        var sendInvoiceRequest = new SendInvoiceOnlineSessionRequestBuilder()
+        SendInvoiceOnlineSessionRequest sendInvoiceRequest = new SendInvoiceOnlineSessionRequestBuilder()
                 .withInvoiceHash(invoiceMetadata.getHashSHA())
                 .withInvoiceSize(invoiceMetadata.getFileSize())
                 .withEncryptedInvoiceHash(encryptedInvoiceMetadata.getHashSHA())

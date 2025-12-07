@@ -1,6 +1,6 @@
 package pl.akmf.ksef.sdk;
 
-import jakarta.xml.bind.JAXBException;
+import javax.xml.bind.JAXBException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -44,15 +44,15 @@ import pl.akmf.ksef.sdk.client.model.session.online.OpenOnlineSessionResponse;
 import pl.akmf.ksef.sdk.client.model.session.online.SendInvoiceOnlineSessionRequest;
 import pl.akmf.ksef.sdk.client.model.session.online.SendInvoiceResponse;
 import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpClient;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpRequest;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpResponse;
 import pl.akmf.ksef.sdk.util.HttpClientBuilder;
 import pl.akmf.ksef.sdk.util.HttpClientConfig;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
@@ -372,23 +372,21 @@ public class QrCodeOfflineIntegrationTest extends BaseIntegrationTest {
         Assertions.assertTrue(responseBody.contains(expectedResult));
     }
 
-    private String makeHttpRequest(String url) throws IOException, InterruptedException {
+    private String makeHttpRequest(String url) throws IOException {
         HttpClientConfig config = new HttpClientConfig();
-        HttpClient httpClient = HttpClientBuilder.createHttpBuilder(config)
-                .build();
+        SimpleHttpClient httpClient = HttpClientBuilder.createHttpClient(config);
 
-        HttpRequest.Builder builder = HttpRequest.newBuilder()
+        SimpleHttpRequest.Builder builder = SimpleHttpRequest.newBuilder()
                 .uri(URI.create(url))
-                .timeout(config.getConnectTimeout());
+                .timeout(config.getConnectTimeoutMs());
 
         exampleApiProperties.getDefaultHeaders().forEach(builder::header);
         builder.GET();
-        HttpRequest request = builder.build();
+        SimpleHttpRequest request = builder.build();
 
-        HttpResponse<byte[]> httpResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        SimpleHttpResponse<byte[]> httpResponse = httpClient.send(request);
         Assertions.assertEquals(200, httpResponse.statusCode());
         String responseBody = new String(httpResponse.body());
-        httpClient.close();
 
         return responseBody;
     }

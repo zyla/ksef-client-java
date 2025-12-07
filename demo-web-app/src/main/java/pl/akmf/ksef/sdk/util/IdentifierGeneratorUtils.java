@@ -22,7 +22,7 @@ public class IdentifierGeneratorUtils {
 
         sb.append("73");
         for (int i = 0; i < 8; i++) {
-            sb.append(random.nextInt(0, 10));
+            sb.append(random.nextInt(10));
         }
 
         return sb.toString();
@@ -33,7 +33,7 @@ public class IdentifierGeneratorUtils {
 
         sb.append("PPL");
         for (int i = 0; i < 6; i++) {
-            sb.append(random.nextInt(0, 10));
+            sb.append(random.nextInt(10));
         }
 
         return sb.toString();
@@ -43,7 +43,7 @@ public class IdentifierGeneratorUtils {
         StringBuilder sb = new StringBuilder(10);
         sb.append("DE");
         for (int i = 0; i < 9; i++) {
-            sb.append(random.nextInt(0, 10));
+            sb.append(random.nextInt(10));
         }
 
         return sb.toString();
@@ -197,50 +197,100 @@ public class IdentifierGeneratorUtils {
     public static String getRandomVatEU(String countryCode) {
         String vatPart;
         switch (countryCode) {
-            case "AT" -> vatPart = "U" + getRandomDigits(8);
-            case "BE" -> vatPart = random.nextInt(2) + getRandomDigits(9);
-            case "BG" -> vatPart = random.nextBoolean()
-                    ? getRandomDigits(9)
-                    : String.valueOf(ThreadLocalRandom.current()
-                    .nextLong(1_000_000_000L, 10_000_000_000L));
-            case "CY" -> vatPart = getRandomDigits(8) + randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-            case "CZ" -> vatPart = random.nextBoolean()
-                    ? getRandomDigits(8)
-                    : String.valueOf(ThreadLocalRandom.current()
-                    .nextLong(1_000_000_000L, 10_000_000_000L));
-            case "DE" -> vatPart = getRandomDigits(9);
-            case "DK" -> vatPart = getRandomDigits(8);
-            case "EE" -> vatPart = getRandomDigits(9);
-            case "EL" -> vatPart = getRandomDigits(9);
-            case "ES" -> vatPart = generateEsVat();
-            case "FI" -> vatPart = getRandomDigits(8);
-            case "FR" -> vatPart = randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 2)
-                    + getRandomDigits(9);
-            case "HR" -> vatPart = String.valueOf(ThreadLocalRandom.current()
-                    .nextLong(10_000_000_000L, 100_000_000_000L));
-            case "HU" -> vatPart = getRandomDigits(8);
-            case "IE" -> vatPart = generateIeVat();
-            case "IT" -> vatPart = String.valueOf(getRandomLong(10_000_000_000L, 99_999_999_999L));
-            case "LT" -> {
+            case "AT":
+                vatPart = "U" + getRandomDigits(8);
+                break;
+            case "BE":
+                vatPart = random.nextInt(2) + getRandomDigits(9);
+                break;
+            case "BG":
+                vatPart = random.nextBoolean()
+                        ? getRandomDigits(9)
+                        : String.valueOf(ThreadLocalRandom.current()
+                        .nextLong(1_000_000_000L, 10_000_000_000L));
+                break;
+            case "CY":
+                vatPart = getRandomDigits(8) + randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+                break;
+            case "CZ":
+                vatPart = random.nextBoolean()
+                        ? getRandomDigits(8)
+                        : String.valueOf(ThreadLocalRandom.current()
+                        .nextLong(1_000_000_000L, 10_000_000_000L));
+                break;
+            case "DE":
+                vatPart = getRandomDigits(9);
+                break;
+            case "DK":
+                vatPart = getRandomDigits(8);
+                break;
+            case "EE":
+                vatPart = getRandomDigits(9);
+                break;
+            case "EL":
+                vatPart = getRandomDigits(9);
+                break;
+            case "ES":
+                vatPart = generateEsVat();
+                break;
+            case "FI":
+                vatPart = getRandomDigits(8);
+                break;
+            case "FR":
+                vatPart = randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 2) + getRandomDigits(9);
+                break;
+            case "HR":
+                vatPart = String.valueOf(ThreadLocalRandom.current()
+                        .nextLong(10_000_000_000L, 100_000_000_000L));
+                break;
+            case "HU":
+                vatPart = getRandomDigits(8);
+                break;
+            case "IE":
+                vatPart = generateIeVat();
+                break;
+            case "IT":
+                vatPart = String.valueOf(getRandomLong(10_000_000_000L, 99_999_999_999L));
+                break;
+            case "LT":
                 if (random.nextBoolean()) {
                     vatPart = getRandomDigits(9);
                 } else {
                     vatPart = String.valueOf(getRandomLong(100_000_000_000L, 999_999_999_999L));
                 }
                 return vatPart;
-            }
-            case "LU" -> vatPart = getRandomDigits(8);
-            case "LV" -> vatPart = String.valueOf(getRandomLong(10_000_000_000L, 99_999_999_999L));
-            case "MT" -> vatPart = getRandomDigits(8);
-            case "NL" -> vatPart = randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+*", 12);
-            case "PT" -> vatPart = getRandomDigits(9);
-            case "RO" -> vatPart = String.valueOf(getRandomLong(10L, 9_999_999_999L));
-            case "SE" -> vatPart = String.valueOf(getRandomLong(100_000_000_000L, 999_999_999_999L));
-            case "SI" -> vatPart = getRandomDigits(8);
-            case "SK" -> vatPart = String.valueOf(getRandomLong(1_000_000_000L, 9_999_999_999L));
-            case "XI" -> vatPart = generateXiVat();
-
-            default -> throw new IllegalArgumentException("Niewspierany kod kraju: " + countryCode);
+            case "LU":
+                vatPart = getRandomDigits(8);
+                break;
+            case "LV":
+                vatPart = String.valueOf(getRandomLong(10_000_000_000L, 99_999_999_999L));
+                break;
+            case "MT":
+                vatPart = getRandomDigits(8);
+                break;
+            case "NL":
+                vatPart = randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+*", 12);
+                break;
+            case "PT":
+                vatPart = getRandomDigits(9);
+                break;
+            case "RO":
+                vatPart = String.valueOf(getRandomLong(10L, 9_999_999_999L));
+                break;
+            case "SE":
+                vatPart = String.valueOf(getRandomLong(100_000_000_000L, 999_999_999_999L));
+                break;
+            case "SI":
+                vatPart = getRandomDigits(8);
+                break;
+            case "SK":
+                vatPart = String.valueOf(getRandomLong(1_000_000_000L, 9_999_999_999L));
+                break;
+            case "XI":
+                vatPart = generateXiVat();
+                break;
+            default:
+                throw new IllegalArgumentException("Niewspierany kod kraju: " + countryCode);
         }
 
         return countryCode + vatPart;
@@ -305,17 +355,14 @@ public class IdentifierGeneratorUtils {
     private static String generateEsVat() {
         int choice = random.nextInt(3);
         switch (choice) {
-            case 0 -> {
+            case 0:
                 return randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + getRandomDigits(8);
-            }
-            case 1 -> {
+            case 1:
                 return getRandomDigits(8) + randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-            }
-            default -> {
+            default:
                 return randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
                         + getRandomDigits(7)
                         + randomChar("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-            }
         }
     }
 

@@ -1,6 +1,6 @@
 package pl.akmf.ksef.sdk.api;
 
-import jakarta.xml.bind.JAXBException;
+import javax.xml.bind.JAXBException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -123,22 +123,22 @@ public class AuthController {
         PrivateKey privateKey = keyFactory.generatePrivate(keySpec);
 
         // 3. Pobierz challenge
-        var challengeResponse = ksefClient.getAuthChallenge();
+        AuthenticationChallengeResponse challengeResponse = ksefClient.getAuthChallenge();
         String challenge = challengeResponse.getChallenge();
 
 
-        var authTokenRequest = new AuthTokenRequestBuilder()
+        AuthTokenRequest authTokenRequest = new AuthTokenRequestBuilder()
                 .withChallenge(challenge)
                 .withContextNip(request.getContextIdentifier())
                 .withSubjectType(SubjectIdentifierTypeEnum.CERTIFICATE_SUBJECT)
                 .build();
 
         // 5. Serializuj i podpisz
-        var unsignedXml = AuthTokenRequestSerializer.authTokenRequestSerializer(authTokenRequest);
+        String unsignedXml = AuthTokenRequestSerializer.authTokenRequestSerializer(authTokenRequest);
         String signedXml = signatureService.sign(unsignedXml.getBytes(StandardCharsets.UTF_8), cert, privateKey);
 
         // 6. Wyślij żądanie uwierzytelnienia
-        var submitAuthTokenResponse = ksefClient.submitAuthTokenRequest(signedXml, false);
+        SignatureResponse submitAuthTokenResponse = ksefClient.submitAuthTokenRequest(signedXml, false);
 
         //Czekanie na zakończenie procesu
         isAuthStatusReady(submitAuthTokenResponse.getReferenceNumber(), submitAuthTokenResponse.getAuthenticationToken().getToken());
@@ -173,7 +173,7 @@ public class AuthController {
     }
 
     @Retryable(
-            retryFor = {
+            value = {
                     StatusWaitingException.class,
             }, maxAttempts = 1,
             recover = "recoverAuthReadyStatusCheck",

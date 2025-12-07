@@ -17,6 +17,7 @@ import pl.akmf.ksef.sdk.client.model.auth.QueryTokensResponse;
 import pl.akmf.ksef.sdk.client.model.auth.TokenPermissionType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static pl.akmf.ksef.sdk.client.Headers.AUTHORIZATION;
@@ -31,7 +32,7 @@ public class TokensController {
     public GenerateTokenResponse generateKsefToken(@RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException {
         KsefTokenRequest request = new KsefTokenRequestBuilder()
                 .withDescription("test description")
-                .withPermissions(List.of(TokenPermissionType.INVOICE_READ, TokenPermissionType.INVOICE_WRITE, TokenPermissionType.CREDENTIALS_READ))
+                .withPermissions(Arrays.asList(TokenPermissionType.INVOICE_READ, TokenPermissionType.INVOICE_WRITE, TokenPermissionType.CREDENTIALS_READ))
                 .build();
 
         return ksefClient.generateKsefToken(request, authToken);
@@ -41,7 +42,7 @@ public class TokensController {
     @PostMapping("/tokens")
     public List<AuthenticationToken> queryKsefTokens(@RequestHeader(name = AUTHORIZATION) String authToken,
                                                      @RequestHeader(name = CONTINUATION_TOKEN, required = false, defaultValue = "") String continuationToken) throws ApiException {
-        List<AuthenticationTokenStatus> status = List.of(AuthenticationTokenStatus.ACTIVE);
+        List<AuthenticationTokenStatus> status = Arrays.asList(AuthenticationTokenStatus.ACTIVE);
         Integer pageSize = 10;
 
         QueryTokensResponse response = ksefClient.queryKsefTokens(status, null, null, null, continuationToken, pageSize, authToken);

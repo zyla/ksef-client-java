@@ -2,7 +2,7 @@ package pl.akmf.ksef.sdk.configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import jakarta.xml.bind.JAXBException;
+import javax.xml.bind.JAXBException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,9 +30,11 @@ import pl.akmf.ksef.sdk.client.model.xml.AuthTokenRequest;
 import pl.akmf.ksef.sdk.client.model.xml.SubjectIdentifierTypeEnum;
 import pl.akmf.ksef.sdk.util.ExampleApiProperties;
 
+import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -199,14 +201,18 @@ public abstract class BaseIntegrationTest {
     }
 
     protected byte[] readBytesFromPath(String path) throws IOException {
-        byte[] fileBytes;
         try (InputStream is = BaseIntegrationTest.class.getResourceAsStream(path)) {
             if (is == null) {
                 throw new FileNotFoundException();
             }
-            fileBytes = is.readAllBytes();
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] data = new byte[8192];
+            int bytesRead;
+            while ((bytesRead = is.read(data, 0, data.length)) != -1) {
+                buffer.write(data, 0, bytesRead);
+            }
+            return buffer.toByteArray();
         }
-        return fileBytes;
     }
 
     private boolean isAuthProcessReady(String referenceNumber, String tempAuthToken) throws ApiException {
@@ -214,7 +220,39 @@ public abstract class BaseIntegrationTest {
         return checkAuthStatus.getStatus().getCode() == 200;
     }
 
-    public record AuthTokensPair(String accessToken, String refreshToken) {
+    public static final class AuthTokensPair {
+        private final String accessToken;
+        private final String refreshToken;
 
+        public AuthTokensPair(String accessToken, String refreshToken) {
+            this.accessToken = accessToken;
+            this.refreshToken = refreshToken;
+        }
+
+        public String accessToken() {
+            return accessToken;
+        }
+
+        public String refreshToken() {
+            return refreshToken;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            AuthTokensPair that = (AuthTokensPair) o;
+            return Objects.equals(accessToken, that.accessToken) && Objects.equals(refreshToken, that.refreshToken);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(accessToken, refreshToken);
+        }
+
+        @Override
+        public String toString() {
+            return "AuthTokensPair[accessToken=" + accessToken + ", refreshToken=" + refreshToken + "]";
+        }
     }
 }

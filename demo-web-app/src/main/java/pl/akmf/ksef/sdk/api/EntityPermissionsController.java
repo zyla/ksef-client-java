@@ -10,8 +10,10 @@ import pl.akmf.ksef.sdk.client.model.ApiException;
 import pl.akmf.ksef.sdk.client.model.permission.OperationResponse;
 import pl.akmf.ksef.sdk.client.model.permission.entity.EntityPermission;
 import pl.akmf.ksef.sdk.client.model.permission.entity.EntityPermissionType;
+import pl.akmf.ksef.sdk.client.model.permission.entity.GrantEntityPermissionsRequest;
 import pl.akmf.ksef.sdk.client.model.permission.entity.SubjectIdentifier;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static pl.akmf.ksef.sdk.client.Headers.AUTHORIZATION;
@@ -24,9 +26,9 @@ public class EntityPermissionsController {
     @PostMapping("/grant-permissions-for-entity")
     public OperationResponse grantPermissionsEntity(@RequestBody SubjectIdentifier subjectIdentifier,
                                                     @RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException {
-        var request = new GrantEntityPermissionsRequestBuilder()
+        GrantEntityPermissionsRequest request = new GrantEntityPermissionsRequestBuilder()
                 .withSubjectIdentifier(subjectIdentifier)
-                .withPermissions(List.of(
+                .withPermissions(Arrays.asList(
                         new EntityPermission(EntityPermissionType.INVOICE_READ, true),
                         new EntityPermission(EntityPermissionType.INVOICE_READ, false))
                 )

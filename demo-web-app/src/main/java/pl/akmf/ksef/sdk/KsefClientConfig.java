@@ -19,11 +19,10 @@ import pl.akmf.ksef.sdk.client.interfaces.KSeFClient;
 import pl.akmf.ksef.sdk.client.interfaces.QrCodeService;
 import pl.akmf.ksef.sdk.client.interfaces.SignatureService;
 import pl.akmf.ksef.sdk.client.interfaces.VerificationLinkService;
+import pl.akmf.ksef.sdk.api.http.SimpleHttpClient;
 import pl.akmf.ksef.sdk.util.ExampleApiProperties;
 import pl.akmf.ksef.sdk.util.HttpClientBuilder;
 import pl.akmf.ksef.sdk.util.HttpClientConfig;
-
-import java.net.http.HttpClient;
 
 @Configuration
 @RequiredArgsConstructor
@@ -58,7 +57,7 @@ public class KsefClientConfig {
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
-        HttpClient apiClient = HttpClientBuilder.createHttpBuilder(new HttpClientConfig()).build();
+        SimpleHttpClient apiClient = HttpClientBuilder.createHttpClient(new HttpClientConfig());
         return new DefaultKsefClient(
                 apiClient,
                 apiProperties,

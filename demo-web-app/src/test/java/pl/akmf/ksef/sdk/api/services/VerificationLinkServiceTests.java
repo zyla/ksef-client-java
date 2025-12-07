@@ -7,6 +7,7 @@ import pl.akmf.ksef.sdk.client.model.certificate.SelfSignedCertificate;
 import pl.akmf.ksef.sdk.client.model.qrcode.ContextIdentifierType;
 import pl.akmf.ksef.sdk.system.SystemKSeFSDKException;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -72,7 +73,7 @@ class VerificationLinkServiceTests {
 
         URI uri = URI.create(url);
         String[] segments = uri.getPath().split("/");
-        String signedUrl = URLEncoder.encode(segments[segments.length - 1], StandardCharsets.UTF_8);
+        String signedUrl = URLEncoder.encode(segments[segments.length - 1], "UTF-8");
         assertTrue(signedUrl.matches("^[A-Za-z0-9_%-]+$"), "Signed URL does not match expected Base64 URL-safe pattern");
     }
 
@@ -97,7 +98,7 @@ class VerificationLinkServiceTests {
         assertEquals(nip, segments[5]);
         assertEquals(serial, segments[6]);
         assertNotNull(segments[7]); // hash
-        assertFalse(segments[8].isBlank());
+        assertFalse(segments[8].trim().isEmpty());
         assertNotNull(segments[8]); // signed hash
     }
 
@@ -122,7 +123,7 @@ class VerificationLinkServiceTests {
         assertEquals(nip, segments[5]);
         assertEquals(serial, segments[6]);
         assertNotNull(segments[7]); // hash
-        assertFalse(segments[8].isBlank());
+        assertFalse(segments[8].trim().isEmpty());
     }
 
     @Test
@@ -158,7 +159,7 @@ class VerificationLinkServiceTests {
         assertEquals("invoice", segments[2]);
         assertEquals(nip, segments[3]);
         assertEquals(issueDate.format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")), segments[4]);
-        assertEquals(URLDecoder.decode(expectedHash, StandardCharsets.UTF_8), segments[5]);
+        assertEquals(URLDecoder.decode(expectedHash, "UTF-8"), segments[5]);
     }
 
     private String computeUrlEncodedBase64Sha256(String xml) throws NoSuchAlgorithmException {

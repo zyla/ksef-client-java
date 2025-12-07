@@ -1,6 +1,6 @@
 package pl.akmf.ksef.sdk;
 
-import jakarta.xml.bind.JAXBException;
+import javax.xml.bind.JAXBException;
 import org.apache.commons.lang3.StringUtils;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Assertions;
@@ -126,12 +126,19 @@ class KsefTokenIntegrationTest extends BaseIntegrationTest {
         GenerateTokenResponse ksefToken = ksefClient.generateKsefToken(request, authToken.accessToken());
         AuthenticationChallengeResponse challenge = ksefClient.getAuthChallenge();
 
-        byte[] encryptedToken = switch (encryptionMethod) {
-            case Rsa -> defaultCryptographyService
-                    .encryptKsefTokenWithRSAUsingPublicKey(ksefToken.getToken(), challenge.getTimestamp());
-            case ECDsa -> defaultCryptographyService
-                    .encryptKsefTokenWithECDsaUsingPublicKey(ksefToken.getToken(), challenge.getTimestamp());
-        };
+        byte[] encryptedToken;
+        switch (encryptionMethod) {
+            case Rsa:
+                encryptedToken = defaultCryptographyService
+                        .encryptKsefTokenWithRSAUsingPublicKey(ksefToken.getToken(), challenge.getTimestamp());
+                break;
+            case ECDsa:
+                encryptedToken = defaultCryptographyService
+                        .encryptKsefTokenWithECDsaUsingPublicKey(ksefToken.getToken(), challenge.getTimestamp());
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown encryption method: " + encryptionMethod);
+        }
 
         AuthKsefTokenRequest authTokenRequest = new AuthKsefTokenRequestBuilder()
                 .withChallenge(challenge.getChallenge())

@@ -13,6 +13,7 @@ import pl.akmf.ksef.sdk.client.model.permission.person.GrantPersonPermissionsReq
 import pl.akmf.ksef.sdk.client.model.permission.person.PersonPermissionType;
 import pl.akmf.ksef.sdk.client.model.permission.person.PersonPermissionsSubjectIdentifier;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static pl.akmf.ksef.sdk.client.Headers.AUTHORIZATION;
@@ -29,7 +30,7 @@ public class PersonPermissionController {
             @RequestHeader(name = AUTHORIZATION) String authToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequestBuilder()
                 .withSubjectIdentifier(subjectIdentifier)
-                .withPermissions(List.of(PersonPermissionType.INVOICEREAD, PersonPermissionType.INVOICEWRITE))
+                .withPermissions(Arrays.asList(PersonPermissionType.INVOICEREAD, PersonPermissionType.INVOICEWRITE))
                 .withDescription("Access for quarterly review")
                 .build();
 

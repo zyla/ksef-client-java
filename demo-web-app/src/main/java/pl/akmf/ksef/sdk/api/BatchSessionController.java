@@ -18,6 +18,7 @@ import pl.akmf.ksef.sdk.client.model.session.SessionValue;
 import pl.akmf.ksef.sdk.client.model.session.SystemCode;
 import pl.akmf.ksef.sdk.client.model.session.batch.BatchPartSendingInfo;
 import pl.akmf.ksef.sdk.client.model.session.batch.OpenBatchSessionRequest;
+import pl.akmf.ksef.sdk.client.model.session.batch.OpenBatchSessionResponse;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -54,7 +55,7 @@ public class BatchSessionController {
                                    @RequestHeader(name = AUTHORIZATION) String authToken
     ) throws Exception {
         String invoicePath = "demo-web-app/src/main/resources/xml/invoices/sample/invoice-template.xml";
-        int singleXmlSizeBytes = Files.readString(Paths.get(invoicePath), StandardCharsets.UTF_8).length();
+        int singleXmlSizeBytes = new String(Files.readAllBytes(Paths.get(invoicePath)), StandardCharsets.UTF_8).length();
         log.info("singleXmlSizeBytes " + singleXmlSizeBytes + ", " + (singleXmlSizeBytes / 1024) + " KB, " + (singleXmlSizeBytes / 1024 / 1024) + " MB");
         double totalZipSizeBytes = maxPartSizeMB * numberOfParts * 1024 * 1024;
         int invoicesCount = (int) (totalZipSizeBytes / singleXmlSizeBytes);
@@ -67,13 +68,13 @@ public class BatchSessionController {
 
         List<Path> invoices = new ArrayList<>();
         for (int i = 0; i < invoicesCount; i++) {
-            String invoiceTemplate = Files.readString(Paths.get(invoicePath), StandardCharsets.UTF_8)
+            String invoiceTemplate = new String(Files.readAllBytes(Paths.get(invoicePath)), StandardCharsets.UTF_8)
                     .replace("#nip#", contextIdentifier)
                     .replace("#invoicing_date#", LocalDate.of(2025, 6, 15).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")))
                     .replace("#invoice_number#", UUID.randomUUID().toString());
 
             Path invoiceFile = INVOICES_DIR.resolve("faktura_" + (i + 1) + ".xml");
-            Files.writeString(invoiceFile, invoiceTemplate);
+            Files.write(invoiceFile, invoiceTemplate.getBytes(StandardCharsets.UTF_8));
             invoices.add(invoiceFile);
         }
         log.info("prepared " + invoicesCount + " invoices");
@@ -95,7 +96,7 @@ public class BatchSessionController {
         log.info("created zip in memory - length " + zipBytes.length + ", " + (zipBytes.length / 1024) + " KB, " + (zipBytes.length / (1024 * 1024)) + " MB");
 
         // get ZIP metadata (before crypto)
-        var zipMetadata = defaultCryptographyService.getMetaData(zipBytes);
+        FileMetadata zipMetadata = defaultCryptographyService.getMetaData(zipBytes);
 
         // Split ZIP into ${numberOfParts} parts
         int partSize = (int) Math.ceil((double) zipBytes.length / numberOfParts);
@@ -126,13 +127,13 @@ public class BatchSessionController {
         log.info("encrypted parts " + encryptedZipParts.size());
 
         // Build request
-        var builder = OpenBatchSessionRequestBuilder.create()
+        OpenBatchSessionRequestBuilder builder = OpenBatchSessionRequestBuilder.create()
                 .withFormCode(SystemCode.FA_2, SchemaVersion.VERSION_1_0E, SessionValue.FA)
                 .withOfflineMode(false)
                 .withBatchFile(zipMetadata.getFileSize(), zipMetadata.getHashSHA());
 
         for (int i = 0; i < encryptedZipParts.size(); i++) {
-            var part = encryptedZipParts.get(i);
+            BatchPartSendingInfo part = encryptedZipParts.get(i);
             builder = builder.addBatchFilePart(i + 1, "faktura_part" + (i + 1) + ".zip.aes",
                     part.getMetadata().getFileSize(), part.getMetadata().getHashSHA());
         }
@@ -144,7 +145,7 @@ public class BatchSessionController {
                 )
                 .build();
 
-        var response = ksefClient.openBatchSession(request, authToken);
+        OpenBatchSessionResponse response = ksefClient.openBatchSession(request, authToken);
         log.info("batch session opened " + response);
         ksefClient.sendBatchParts(response, encryptedZipParts);
         log.info("all parts send");
