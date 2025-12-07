@@ -7,7 +7,7 @@
 
 package pl.akmf.ksef.sdk.client.model.xml;
 
-import jakarta.xml.bind.annotation.XmlRegistry;
+import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**

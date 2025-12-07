@@ -20,7 +20,7 @@ version = cleanVersion
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(8)
     }
 }
 
@@ -33,17 +33,16 @@ configurations {
 repositories {
     mavenCentral()
 }
-val bouncycastleVersion = "1.82"
+val bouncycastleVersion = "1.70"
 val jsr310Version = "2.17.1"
 val junitVersion = "4.4"
 val junitEngineVersion = "5.8.2"
-val jsxbVersion = "4.0.6"
-val jakartaBindApi = "4.0.4"
-val jaxbFluentApiVersion = "3.0"
+val jaxbVersion = "2.3.1"
+val jaxbFluentApiVersion = "2.1.8"
 val xjc by configurations.creating
-val xadesVersion = "6.3"
+val xadesVersion = "5.13"
 val googleZxing = "3.5.3"
-val commonsLangsVersion = "3.18.0"
+val commonsLangsVersion = "3.12.0"
 
 dependencies {
     // Validation
@@ -59,15 +58,17 @@ dependencies {
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junitEngineVersion")
 
     //xsd
-    xjc("org.jvnet.jaxb2_commons:jaxb2-fluent-api:$jaxbFluentApiVersion")
-    xjc("com.sun.xml.bind:jaxb-xjc:$jsxbVersion")
-    xjc("com.sun.xml.bind:jaxb-impl:$jsxbVersion")
-    implementation("jakarta.xml.bind:jakarta.xml.bind-api:$jakartaBindApi")
-    implementation("org.glassfish.jaxb:jaxb-runtime:$jsxbVersion")
+    xjc("net.java.dev.jaxb2-commons:jaxb-fluent-api:$jaxbFluentApiVersion")
+    xjc("com.sun.xml.bind:jaxb-xjc:$jaxbVersion")
+    xjc("com.sun.xml.bind:jaxb-impl:$jaxbVersion")
+    xjc("javax.xml.bind:jaxb-api:$jaxbVersion")
+    xjc("javax.activation:activation:1.1.1")
+    implementation("javax.xml.bind:jaxb-api:$jaxbVersion")
+    implementation("com.sun.xml.bind:jaxb-impl:$jaxbVersion")
 
     //bouncycastle
-    implementation("org.bouncycastle:bcpkix-jdk18on:$bouncycastleVersion")
-    implementation("org.bouncycastle:bcprov-jdk18on:$bouncycastleVersion")
+    implementation("org.bouncycastle:bcpkix-jdk15on:$bouncycastleVersion")
+    implementation("org.bouncycastle:bcprov-jdk15on:$bouncycastleVersion")
 
     //qr code
     implementation("com.google.zxing:core:$googleZxing")
@@ -79,8 +80,6 @@ tasks.withType<Test> {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release.set(8)
-
     options.encoding = "UTF-8"
 }
 
@@ -88,9 +87,11 @@ tasks.withType<JavaCompile>().configureEach {
 sourceSets["main"].java.srcDir("${buildDir}/generated/src/main/java")
 
 
-tasks.named("compileJava") {
-    dependsOn("generateJaxb")
-}
+// generateJaxb is only needed when XSD schema changes.
+// The generated XML model classes are already committed to source control.
+// tasks.named("compileJava") {
+//     dependsOn("generateJaxb")
+// }
 
 tasks.register<Test>("unitTest") {
     description = "Runs unit tests."

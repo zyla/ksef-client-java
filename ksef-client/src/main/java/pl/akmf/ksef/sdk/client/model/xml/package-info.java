@@ -4,5 +4,5 @@
 // Any modifications to this file will be lost upon recompilation of the source schema. 
 //
 
-@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://ksef.mf.gov.pl/auth/token/2.0", elementFormDefault = jakarta.xml.bind.annotation.XmlNsForm.QUALIFIED)
+@javax.xml.bind.annotation.XmlSchema(namespace = "http://ksef.mf.gov.pl/auth/token/2.0", elementFormDefault = javax.xml.bind.annotation.XmlNsForm.QUALIFIED)
 package pl.akmf.ksef.sdk.client.model.xml;

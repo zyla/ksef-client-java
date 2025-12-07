@@ -1,8 +1,8 @@
 package pl.akmf.ksef.sdk.api.builders.auth;
 
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Marshaller;
 import pl.akmf.ksef.sdk.client.model.xml.AuthTokenRequest;
 
 import java.io.StringWriter;
