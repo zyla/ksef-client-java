@@ -5,11 +5,14 @@ import pl.akmf.ksef.sdk.client.interfaces.VerificationLinkService;
 import pl.akmf.ksef.sdk.client.model.qrcode.ContextIdentifierType;
 import pl.akmf.ksef.sdk.system.SystemKSeFSDKException;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.Security;
 import java.security.Signature;
 import java.security.SignatureException;
 import java.security.interfaces.ECPrivateKey;
@@ -22,10 +25,18 @@ import java.util.Base64;
 
 public class DefaultVerificationLinkService implements VerificationLinkService {
 
+    static {
+        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+            Security.addProvider(new BouncyCastleProvider());
+        }
+    }
+
     private static final String RSASSA_PSS = "RSASSA-PSS";
     private static final String SHA_256 = "SHA-256";
     private static final String MGF_1 = "MGF1";
-    private static final String SHA_256_WITH_ECDS_AIN_P_1363_FORMAT = "SHA256withECDSAinP1363Format";
+    // BouncyCastle uses "SHA256WITHPLAIN-ECDSA" for P1363 format (raw r||s concatenation)
+    // Java 9+ uses "SHA256withECDSAinP1363Format" for the same format
+    private static final String SHA_256_WITH_ECDSA_P1363 = "SHA256WITHPLAIN-ECDSA";
     private static final String CLIENT_APP = "client-app";
     private final String appUrl;
 
@@ -75,7 +86,7 @@ public class DefaultVerificationLinkService implements VerificationLinkService {
                 PSSParameterSpec pssSpec = new PSSParameterSpec(SHA_256, MGF_1, new MGF1ParameterSpec(SHA_256), 32, 1);
                 signature.setParameter(pssSpec);
             } else if (privateKey instanceof ECPrivateKey) {
-                signature = Signature.getInstance(SHA_256_WITH_ECDS_AIN_P_1363_FORMAT);
+                signature = Signature.getInstance(SHA_256_WITH_ECDSA_P1363);
             } else {
                 throw new SystemKSeFSDKException("Certificate not support RSA or ECDsa.", null);
             }
