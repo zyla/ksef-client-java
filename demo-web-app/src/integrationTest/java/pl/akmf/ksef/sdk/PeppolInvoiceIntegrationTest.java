@@ -37,8 +37,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Base64;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -164,7 +167,7 @@ class PeppolInvoiceIntegrationTest extends BaseIntegrationTest {
             List<String> peppolIds = response.getPeppolProviders()
                     .stream()
                     .map(PeppolProvider::getId)
-                    .toList();
+                    .collect(Collectors.toList());
 
             if (peppolIds.contains(peppolProvider)) {
                 break;
@@ -271,7 +274,7 @@ class PeppolInvoiceIntegrationTest extends BaseIntegrationTest {
     private SessionInvoiceStatusResponse getOnlineSessionDocuments(String sessionReferenceNumber, String accessToken) throws ApiException {
         SessionInvoicesResponse sessionInvoices = ksefClient.getSessionInvoices(sessionReferenceNumber, null, 10, accessToken);
         Assertions.assertEquals(1, sessionInvoices.getInvoices().size());
-        SessionInvoiceStatusResponse invoice = sessionInvoices.getInvoices().getFirst();
+        SessionInvoiceStatusResponse invoice = sessionInvoices.getInvoices().get(0);
         Assertions.assertNotNull(invoice);
         Assertions.assertNotNull(invoice.getOrdinalNumber());
         Assertions.assertNotNull(invoice.getInvoiceNumber());

@@ -24,7 +24,10 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -133,13 +136,13 @@ class EuEntityRepresentativePermissionIntegrationTest extends BaseIntegrationTes
         return response.getPermissions()
                 .stream()
                 .map(EuEntityPermission::getId)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private String grantEuEntityRepresentativePermission(String fingerprint, String accessToken) throws ApiException {
         GrantEUEntityRepresentativePermissionsRequest request = new GrantEUEntityRepresentativePermissionsRequestBuilder()
                 .withSubjectIdentifier(new SubjectIdentifier(SubjectIdentifier.IdentifierType.FINGERPRINT, fingerprint))
-                .withPermissions(List.of(EuEntityPermissionType.INVOICE_WRITE, EuEntityPermissionType.INVOICE_READ))
+                .withPermissions(Arrays.asList(EuEntityPermissionType.INVOICE_WRITE, EuEntityPermissionType.INVOICE_READ))
                 .withDescription("Representative for EU Entity")
                 .build();
 

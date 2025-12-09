@@ -32,7 +32,10 @@ import java.io.IOException;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.NoSuchElementException;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -81,7 +84,7 @@ class AuthorizationIntegrationTest extends BaseIntegrationTest {
         RetrieveCertificatesListItem certificate = certificateList.stream()
                 .filter(c -> CertificateType.AUTHENTICATION.equals(c.getCertificateType()))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
 
         X509Certificate x509Certificate = defaultCryptographyService.parseCertificateFromBytes(certificate.getCertificate());
         PrivateKey privateKey = defaultCryptographyService.parseEcdsaPrivateKeyFromPem(csr.privateKey());
@@ -133,7 +136,7 @@ class AuthorizationIntegrationTest extends BaseIntegrationTest {
         RetrieveCertificatesListItem certificate = certificateList.stream()
                 .filter(c -> CertificateType.AUTHENTICATION.equals(c.getCertificateType()))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
 
         X509Certificate x509Certificate = defaultCryptographyService.parseCertificateFromBytes(certificate.getCertificate());
         PrivateKey privateKey = defaultCryptographyService.parseRsaPrivateKeyFromPem(csr.privateKey());
@@ -205,6 +208,6 @@ class AuthorizationIntegrationTest extends BaseIntegrationTest {
     }
 
     private List<RetrieveCertificatesListItem> getCertificateList(String certificateSerialNumber, String accessToken) throws ApiException {
-        return ksefClient.getCertificateList(new CertificateListRequest(List.of(certificateSerialNumber)), accessToken).getCertificates();
+        return ksefClient.getCertificateList(new CertificateListRequest(Arrays.asList(certificateSerialNumber)), accessToken).getCertificates();
     }
 }

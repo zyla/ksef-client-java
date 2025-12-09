@@ -28,7 +28,10 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.NoSuchElementException;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -54,7 +57,7 @@ class SessionIntegrationTest extends BaseIntegrationTest {
         }
 
         Assertions.assertEquals(1, activeSessions.getItems().size());
-        Assertions.assertEquals(true, activeSessions.getItems().getFirst().getIsCurrent());
+        Assertions.assertEquals(true, activeSessions.getItems().get(0).getIsCurrent());
 
         // Step 3: revoke current session
         ksefClient.revokeCurrentSession(accessToken);
@@ -70,10 +73,10 @@ class SessionIntegrationTest extends BaseIntegrationTest {
         ApiException apiException = assertThrows(ApiException.class, () -> ksefClient.refreshAccessToken(accessTokensPair.refreshToken()));
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21304, details.getExceptionCode());
         Assertions.assertEquals("Brak uwierzytelnienia.", details.getExceptionDescription());
-        Assertions.assertEquals("Nieprawidłowy token.", details.getDetails().getFirst());
+        Assertions.assertEquals("Nieprawidłowy token.", details.getDetails().get(0));
     }
 
     @Test
@@ -107,7 +110,7 @@ class SessionIntegrationTest extends BaseIntegrationTest {
                 .filter(s -> !s.getIsCurrent())
                 .map(AuthenticationListItem::getReferenceNumber)
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
 
         // first session is current
         Assertions.assertTrue(activeSessions.getItems()
@@ -115,7 +118,7 @@ class SessionIntegrationTest extends BaseIntegrationTest {
                 .filter(s -> s.getReferenceNumber().equals(firstSessionReferenceNumber))
                 .map(AuthenticationListItem::getIsCurrent)
                 .findFirst()
-                .orElseThrow());
+                .orElseThrow(() -> new NoSuchElementException()));
 
         // Step 4: revoke second session by reference number
         ksefClient.revokeSession(secondSessionReferenceNumber, firstAccessTokensPair.accessToken());
@@ -146,17 +149,17 @@ class SessionIntegrationTest extends BaseIntegrationTest {
 
         SessionsQueryRequest request = new SessionsQueryRequest();
         request.setSessionType(SessionType.ONLINE);
-        request.setStatuses(List.of(CommonSessionStatus.INPROGRESS, CommonSessionStatus.CANCELLED));
+        request.setStatuses(Arrays.asList(CommonSessionStatus.INPROGRESS, CommonSessionStatus.CANCELLED));
         SessionsQueryResponse sessionsQueryResponse = ksefClient.getSessions(request, 10, null, firstAccessTokensPair.accessToken());
         Assertions.assertEquals(2, sessionsQueryResponse.getSessions().size());
         SessionsQueryResponseItem firstSession = sessionsQueryResponse.getSessions().stream()
                 .filter(s -> s.getReferenceNumber().equals(firstSessionRefNumber))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
         SessionsQueryResponseItem secondSession = sessionsQueryResponse.getSessions().stream()
                 .filter(s -> s.getReferenceNumber().equals(secondSessionRefNumber))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
         Assertions.assertEquals(100, firstSession.getStatus().getCode());
         Assertions.assertEquals("Sesja interaktywna otwarta", firstSession.getStatus().getDescription());
         Assertions.assertEquals(440, secondSession.getStatus().getCode());
@@ -176,7 +179,7 @@ class SessionIntegrationTest extends BaseIntegrationTest {
         // Step 2: Search session
         SessionsQueryRequest request = new SessionsQueryRequest();
         request.setSessionType(SessionType.ONLINE);
-        request.setStatuses(List.of(CommonSessionStatus.INPROGRESS));
+        request.setStatuses(Arrays.asList(CommonSessionStatus.INPROGRESS));
         SessionsQueryResponse sessionsQueryResponse = ksefClient.getSessions(request, 10, null, accessToken);
         Assertions.assertEquals(1, sessionsQueryResponse.getSessions().size());
     }

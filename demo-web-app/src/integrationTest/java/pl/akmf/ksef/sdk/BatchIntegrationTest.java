@@ -35,6 +35,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.CRC32;
@@ -82,7 +83,7 @@ class BatchIntegrationTest extends BaseIntegrationTest {
 
         List<SessionInvoiceStatusResponse> documents = getInvoice(sessionReferenceNumber, accessToken);
 
-        getBatchInvoiceAndUpo(sessionReferenceNumber, documents.getFirst().getKsefNumber(), accessToken);
+        getBatchInvoiceAndUpo(sessionReferenceNumber, documents.get(0).getKsefNumber(), accessToken);
 
         getSessionUpo(sessionReferenceNumber, upoReferenceNumber, accessToken);
     }
@@ -102,7 +103,7 @@ class BatchIntegrationTest extends BaseIntegrationTest {
 
         List<SessionInvoiceStatusResponse> documents = getInvoice(sessionReferenceNumber, accessToken);
 
-        getBatchInvoiceAndUpo(sessionReferenceNumber, documents.getFirst().getKsefNumber(), accessToken);
+        getBatchInvoiceAndUpo(sessionReferenceNumber, documents.get(0).getKsefNumber(), accessToken);
 
         getSessionUpo(sessionReferenceNumber, upoReferenceNumber, accessToken);
     }
@@ -183,10 +184,10 @@ class BatchIntegrationTest extends BaseIntegrationTest {
                 ksefClient.openBatchSession(request, accessToken));
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21405, details.getExceptionCode());
         Assertions.assertEquals("Błąd walidacji danych wejściowych.", details.getExceptionDescription());
-        Assertions.assertEquals("'fileSize' must be less than or equal to '5000000000'.", details.getDetails().getFirst());
+        Assertions.assertEquals("'fileSize' must be less than or equal to '5000000000'.", details.getDetails().get(0));
     }
 
     // Weryfikuje odrzucenie paczki przekraczającej limit rozmiaru 100 MiB (przed szyfrowaniem).
@@ -225,10 +226,10 @@ class BatchIntegrationTest extends BaseIntegrationTest {
                 ksefClient.openBatchSession(request, accessToken));
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21157, details.getExceptionCode());
         Assertions.assertEquals("Nieprawidłowy rozmiar części pakietu.", details.getExceptionDescription());
-        Assertions.assertEquals("Rozmiar części 1 przekroczył dozwolony rozmiar 100MB.", details.getDetails().getFirst());
+        Assertions.assertEquals("Rozmiar części 1 przekroczył dozwolony rozmiar 100MB.", details.getDetails().get(0));
 
     }
 
@@ -264,7 +265,7 @@ class BatchIntegrationTest extends BaseIntegrationTest {
 
         // Próba wysłania tylko pierwszej części, mimo że zadeklarowano 5
         // API powinno wykryć niezgodność i odrzucić żądanie
-        List<BatchPartSendingInfo> incompletePartsList = List.of(encryptedZipParts.get(0));
+        List<BatchPartSendingInfo> incompletePartsList = Arrays.asList(encryptedZipParts.get(0));
 
         ksefClient.sendBatchParts(response, incompletePartsList);
 
@@ -272,10 +273,10 @@ class BatchIntegrationTest extends BaseIntegrationTest {
                 closeSession(sessionReferenceNumber, accessToken));
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21205, details.getExceptionCode());
         Assertions.assertEquals("Pakiet nie może być pusty.", details.getExceptionDescription());
-        Assertions.assertEquals("Nie przesłano zadeklarowanej '2' części pliku.", details.getDetails().getFirst());
+        Assertions.assertEquals("Nie przesłano zadeklarowanej '2' części pliku.", details.getDetails().get(0));
     }
 
     // Weryfikuje odrzucenie paczki z liczbą części przekraczającą maksymalny limit 50.
@@ -310,10 +311,10 @@ class BatchIntegrationTest extends BaseIntegrationTest {
                 ksefClient.openBatchSession(request, accessToken));
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21161, details.getExceptionCode());
         Assertions.assertEquals("Przekroczono dozwoloną liczbę części pakietów.", details.getExceptionDescription());
-        Assertions.assertEquals("Liczba części pliku musi być mniejsza lub równa niż 50.", details.getDetails().getFirst());
+        Assertions.assertEquals("Liczba części pliku musi być mniejsza lub równa niż 50.", details.getDetails().get(0));
     }
 
     // Weryfikuje wykrycie nieprawidłowo zaszyfrowanego klucza symetrycznego.
@@ -401,10 +402,10 @@ class BatchIntegrationTest extends BaseIntegrationTest {
         corruptedData[corruptionPosition] ^= (byte) 0xFF;
         BatchPartSendingInfo corruptedPart = new BatchPartSendingInfo(
                 corruptedData,
-                encryptedZipParts.getFirst().getMetadata(),
-                encryptedZipParts.getFirst().getOrdinalNumber()
+                encryptedZipParts.get(0).getMetadata(),
+                encryptedZipParts.get(0).getOrdinalNumber()
         );
-        List<BatchPartSendingInfo> corruptedZipParts = List.of(corruptedPart);
+        List<BatchPartSendingInfo> corruptedZipParts = Arrays.asList(corruptedPart);
 
         // Build request
         OpenBatchSessionRequest request = buildOpenBatchSessionRequest(zipMetadata, corruptedZipParts, encryptionData);
@@ -503,7 +504,7 @@ class BatchIntegrationTest extends BaseIntegrationTest {
     private String getBatchSessionStatus(String referenceNumber, String accessToken) throws ApiException {
         return getBatchSessionStatus(referenceNumber, accessToken, 200,
                 DEFAULT_INVOICES_COUNT, DEFAULT_INVOICES_COUNT, 0)
-                .getUpo().getPages().getFirst().getReferenceNumber();
+                .getUpo().getPages().get(0).getReferenceNumber();
     }
 
     private SessionStatusResponse getBatchSessionStatus(String referenceNumber, String accessToken, int expectedStatusCode,

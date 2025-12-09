@@ -17,6 +17,7 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -90,7 +91,7 @@ public class EntityPermissionAccountingIntegrationTest extends BaseIntegrationTe
 
     private String grantPermission(String targetNip, String accessToken) throws ApiException {
         GrantEntityPermissionsRequest request = new GrantEntityPermissionsRequestBuilder()
-                .withPermissions(List.of(
+                .withPermissions(Arrays.asList(
                         new EntityPermission(EntityPermissionType.INVOICE_READ, true),
                         new EntityPermission(EntityPermissionType.INVOICE_WRITE, false)))
                 .withDescription(DESCRIPTION)

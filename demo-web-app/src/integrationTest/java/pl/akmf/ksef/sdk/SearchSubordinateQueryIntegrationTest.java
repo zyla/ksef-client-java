@@ -16,6 +16,7 @@ import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 class SearchSubordinateQueryIntegrationTest extends BaseIntegrationTest {
@@ -30,7 +31,7 @@ class SearchSubordinateQueryIntegrationTest extends BaseIntegrationTest {
         request.setCreatedDate(OffsetDateTime.now());
         request.setDescription("description");
         request.setSubjectNip(subjectNip);
-        request.setSubunits(List.of(new Subunit(subunitNip, "test-e2e")));
+        request.setSubunits(Arrays.asList(new Subunit(subunitNip, "test-e2e")));
         request.setSubjectType(SubjectTypeTestData.VAT_GROUP);
 
         ksefClient.createTestSubject(request);

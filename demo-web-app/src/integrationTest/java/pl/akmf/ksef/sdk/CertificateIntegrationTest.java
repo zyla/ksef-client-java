@@ -33,6 +33,7 @@ import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -99,7 +100,7 @@ class CertificateIntegrationTest extends BaseIntegrationTest {
     private String grantPermission(String nipValue, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequestBuilder()
                 .withSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.NIP, nipValue))
-                .withPermissions(List.of(PersonPermissionType.CREDENTIALSMANAGE))
+                .withPermissions(Arrays.asList(PersonPermissionType.CREDENTIALSMANAGE))
                 .withDescription("e2e test")
                 .build();
 
@@ -120,7 +121,7 @@ class CertificateIntegrationTest extends BaseIntegrationTest {
         CertificateMetadataListResponse response = ksefClient.getCertificateMetadataList(request, 10, 0, accessToken);
 
         Assertions.assertNotNull(response);
-        Assertions.assertEquals(response.getCertificates().getFirst().getCertificateSerialNumber(), certificateSerialNumber);
+        Assertions.assertEquals(response.getCertificates().get(0).getCertificateSerialNumber(), certificateSerialNumber);
     }
 
     private void revokeCertificate(String serialNumber, String accessToken) throws ApiException {
@@ -133,7 +134,7 @@ class CertificateIntegrationTest extends BaseIntegrationTest {
 
     private void getCertificateList(String certificateSerialNumber, String accessToken) throws ApiException {
         CertificateListResponse certificateResponse =
-                ksefClient.getCertificateList(new CertificateListRequest(List.of(certificateSerialNumber)), accessToken);
+                ksefClient.getCertificateList(new CertificateListRequest(Arrays.asList(certificateSerialNumber)), accessToken);
 
         Assertions.assertNotNull(certificateResponse);
         Assertions.assertEquals(1, certificateResponse.getCertificates().size());

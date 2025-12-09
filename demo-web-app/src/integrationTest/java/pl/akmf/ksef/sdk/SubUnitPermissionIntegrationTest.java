@@ -26,6 +26,7 @@ import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.awaitility.Awaitility.await;
@@ -70,7 +71,7 @@ class SubUnitPermissionIntegrationTest extends BaseIntegrationTest {
         Assertions.assertNotNull(subordinateEntities);
 
         //Cofnij uprawnienia nadane administratorowi jednostki podrzędnej
-        String revokeOperationReferenceNumber = revokePermission(subUnitPermission.getFirst().getId(), subunitAccessToken);
+        String revokeOperationReferenceNumber = revokePermission(subUnitPermission.get(0).getId(), subunitAccessToken);
 
         await().atMost(Duration.ofSeconds(30))
                 .pollInterval(Duration.ofSeconds(5))
@@ -105,7 +106,7 @@ class SubUnitPermissionIntegrationTest extends BaseIntegrationTest {
     private String grantPermissionToAdministrateSubUnit(String subjectNip, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequestBuilder()
                 .withSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.NIP, subjectNip))
-                .withPermissions(List.of(PersonPermissionType.CREDENTIALSMANAGE, PersonPermissionType.SUBUNITMANAGE))
+                .withPermissions(Arrays.asList(PersonPermissionType.CREDENTIALSMANAGE, PersonPermissionType.SUBUNITMANAGE))
                 .withDescription("e2e subunit test")
                 .build();
 

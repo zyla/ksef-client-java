@@ -29,7 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Base64;
+import java.util.NoSuchElementException;
 import java.util.UUID;
+import java.util.NoSuchElementException;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -105,7 +107,7 @@ public class QrCodeOnlineIntegrationTest extends BaseIntegrationTest {
                 .stream()
                 .filter(x -> x.getReferenceNumber().equals(invoiceReferenceNumber))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
         String invoiceKsefNumber = invoiceMetadata.getKsefNumber();
         String invoiceHash = invoiceMetadata.getInvoiceHash();
         OffsetDateTime invoicingDate = invoiceMetadata.getInvoicingDate();

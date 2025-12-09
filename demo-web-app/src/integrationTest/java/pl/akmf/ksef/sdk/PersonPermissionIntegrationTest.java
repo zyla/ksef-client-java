@@ -20,7 +20,10 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -55,7 +58,7 @@ class PersonPermissionIntegrationTest extends BaseIntegrationTest {
         PersonPermissionsQueryRequest request = new PersonPermissionsQueryRequestBuilder()
                 .withAuthorizedIdentifier(new PersonPermissionsAuthorizedIdentifier(PersonPermissionsAuthorizedIdentifier.IdentifierType.PESEL, personValue))
                 .withQueryType(PersonPermissionQueryType.PERMISSION_GRANTED_IN_CURRENT_CONTEXT)
-                .withPermissionTypes(List.of(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
+                .withPermissionTypes(Arrays.asList(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
                 .build();
 
         QueryPersonPermissionsResponse response = ksefClient.searchGrantedPersonPermissions(request, 0, 10, accessToken);
@@ -64,7 +67,7 @@ class PersonPermissionIntegrationTest extends BaseIntegrationTest {
         return response.getPermissions()
                 .stream()
                 .map(PersonPermission::getId)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private String revokePermission(String operationId, String accessToken) {
@@ -79,7 +82,7 @@ class PersonPermissionIntegrationTest extends BaseIntegrationTest {
     private String grantPermission(String personValue, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequestBuilder()
                 .withSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.PESEL, personValue))
-                .withPermissions(List.of(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
+                .withPermissions(Arrays.asList(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
                 .withDescription("e2e test grant")
                 .build();
 

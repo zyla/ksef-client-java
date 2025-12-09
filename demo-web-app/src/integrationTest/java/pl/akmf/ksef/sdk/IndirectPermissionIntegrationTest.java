@@ -18,6 +18,7 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -67,7 +68,7 @@ class IndirectPermissionIntegrationTest extends BaseIntegrationTest {
         QueryPersonPermissionsResponse response = ksefClient.searchGrantedPersonPermissions(request, 0, 10, accessToken);
         Assertions.assertEquals(1, response.getPermissions().size());
 
-        return response.getPermissions().getFirst().getId();
+        return response.getPermissions().get(0).getId();
     }
 
     private void checkRevokePermission(String accessToken) throws ApiException {
@@ -83,7 +84,7 @@ class IndirectPermissionIntegrationTest extends BaseIntegrationTest {
         GrantIndirectEntityPermissionsRequest request = new GrantIndirectEntityPermissionsRequestBuilder()
                 .withSubjectIdentifier(new SubjectIdentifier(SubjectIdentifier.IdentifierType.NIP, subjectNip))
                 .withTargetIdentifier(new TargetIdentifier(TargetIdentifier.IdentifierType.NIP, targetNip))
-                .withPermissions(List.of(INVOICE_WRITE))
+                .withPermissions(Arrays.asList(INVOICE_WRITE))
                 .withDescription("E2E indirect grantE2E indirect grant")
                 .build();
 

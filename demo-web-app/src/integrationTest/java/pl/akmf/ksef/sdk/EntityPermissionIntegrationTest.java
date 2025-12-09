@@ -20,7 +20,10 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -81,12 +84,12 @@ class EntityPermissionIntegrationTest extends BaseIntegrationTest {
         return response.getPermissions()
                 .stream()
                 .map(PersonPermission::getId)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private String grantPermission(String targetNip, String accessToken) throws ApiException {
         GrantEntityPermissionsRequest request = new GrantEntityPermissionsRequestBuilder()
-                .withPermissions(List.of(
+                .withPermissions(Arrays.asList(
                         new EntityPermission(EntityPermissionType.INVOICE_READ, true),
                         new EntityPermission(EntityPermissionType.INVOICE_WRITE, false)))
                 .withDescription(DESCRIPTION)

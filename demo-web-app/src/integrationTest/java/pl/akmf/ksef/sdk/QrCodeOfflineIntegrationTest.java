@@ -63,10 +63,15 @@ import java.security.spec.X509EncodedKeySpec;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.NoSuchElementException;
 import java.util.Base64;
+import java.util.NoSuchElementException;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
+import java.util.NoSuchElementException;
 import java.util.stream.Stream;
+import java.util.NoSuchElementException;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -139,7 +144,7 @@ public class QrCodeOfflineIntegrationTest extends BaseIntegrationTest {
         RetrieveCertificatesListItem certificate = certificateList.stream()
                 .filter(c -> CertificateType.OFFLINE.equals(c.getCertificateType()))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
 
         //=====od tego momentu jestem całkowicie offline, nie mam dostępu do KSeF=====
         //Przygotowanie faktury w formacie XML
@@ -221,7 +226,7 @@ public class QrCodeOfflineIntegrationTest extends BaseIntegrationTest {
         RetrieveCertificatesListItem certificate = certificateList.stream()
                 .filter(c -> CertificateType.OFFLINE.equals(c.getCertificateType()))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
         Assertions.assertNotNull(certificate);
     }
 
@@ -339,7 +344,7 @@ public class QrCodeOfflineIntegrationTest extends BaseIntegrationTest {
 
     private List<RetrieveCertificatesListItem> getCertificateList(String certificateSerialNumber, String accessToken) throws ApiException {
         CertificateListResponse certificateResponse =
-                ksefClient.getCertificateList(new CertificateListRequest(List.of(certificateSerialNumber)), accessToken);
+                ksefClient.getCertificateList(new CertificateListRequest(Arrays.asList(certificateSerialNumber)), accessToken);
 
         Assertions.assertNotNull(certificateResponse);
         Assertions.assertNotNull(certificateResponse.getCertificates());

@@ -43,17 +43,29 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.Collections;
+import java.util.stream.Collectors;
 import java.util.Comparator;
+import java.util.stream.Collectors;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -98,14 +110,14 @@ class IncrementalInvoiceRetrieveIntegrationTest extends BaseIntegrationTest {
         //tworzenie planu exportu - krótki(okno czasowe, typ podmiotu)
         List<InvoiceQuerySubjectType> subjectTypes = Arrays.stream(InvoiceQuerySubjectType.values())
                 .filter(x -> x != InvoiceQuerySubjectType.SUBJECTAUTHORIZED)
-                .toList();
+                .collect(Collectors.toList());
 
         List<ExportTask> exportTasks = timeWindows.stream()
                 .flatMap(window -> subjectTypes.stream()
                         .map(subjectType -> new ExportTask(window.getFrom(), window.getTo(), subjectType)))
                 .sorted(Comparator.comparing(ExportTask::getFrom)
                         .thenComparing(ExportTask::getSubjectType))
-                .toList();
+                .collect(Collectors.toList());
 
         await().atMost(125, SECONDS)
                 .pollInterval(120, SECONDS)
@@ -183,14 +195,14 @@ class IncrementalInvoiceRetrieveIntegrationTest extends BaseIntegrationTest {
         //tworzenie planu exportu - krótki(okno czasowe, typ podmiotu)
         List<InvoiceQuerySubjectType> subjectTypes = Arrays.stream(InvoiceQuerySubjectType.values())
                 .filter(x -> x != InvoiceQuerySubjectType.SUBJECTAUTHORIZED)
-                .toList();
+                .collect(Collectors.toList());
 
         List<ExportTask> exportTasks = timeWindows.stream()
                 .flatMap(window -> subjectTypes.stream()
                         .map(subjectType -> new ExportTask(window.getFrom(), window.getTo(), subjectType)))
                 .sorted(Comparator.comparing(ExportTask::getFrom)
                         .thenComparing(ExportTask::getSubjectType))
-                .toList();
+                .collect(Collectors.toList());
 
         await().atMost(125, SECONDS)
                 .pollInterval(120, SECONDS)
@@ -329,7 +341,7 @@ class IncrementalInvoiceRetrieveIntegrationTest extends BaseIntegrationTest {
                                     .stream()
                                     .filter(e -> Objects.nonNull(e.getPermanentStorageDate()))
                                     .map(SessionInvoiceStatusResponse::getKsefNumber)
-                                    .toList();
+                                    .collect(Collectors.toList());
                     if (ksefNumbers.size() == DEFAULT_INVOICES_COUNT) {
                         ksefNumberList.set(ksefNumbers);
                         return true;

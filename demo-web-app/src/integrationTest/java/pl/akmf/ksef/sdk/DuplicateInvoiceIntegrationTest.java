@@ -89,7 +89,7 @@ class DuplicateInvoiceIntegrationTest extends BaseIntegrationTest {
         // 5. Pobranie nieudanych faktur /invoices/failed (duplikat)
         SessionInvoicesResponse failedInvoices = getFailedInvoices(onlineSessionRef, accessToken);
 
-        SessionInvoiceStatusResponse failed = failedInvoices.getInvoices().getFirst();
+        SessionInvoiceStatusResponse failed = failedInvoices.getInvoices().get(0);
         Assertions.assertNotNull(failed.getStatus());
         Assertions.assertNotNull(failed.getStatus().getCode());
         int duplicateInvoice = 440;
@@ -121,7 +121,7 @@ class DuplicateInvoiceIntegrationTest extends BaseIntegrationTest {
         // 3. Pobranie nieudanych faktur sesji wsadowej (polling aż dostępne)
         SessionInvoicesResponse failedBatchInvoices = getFailedInvoices(batchSessionRef, accessToken);
 
-        SessionInvoiceStatusResponse failed = failedBatchInvoices.getInvoices().getFirst();
+        SessionInvoiceStatusResponse failed = failedBatchInvoices.getInvoices().get(0);
         Assertions.assertNotNull(failed.getStatus());
         Assertions.assertNotNull(failed.getStatus().getCode());
         int duplicateInvoice = 440;

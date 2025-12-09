@@ -23,7 +23,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Locale;
+import java.util.NoSuchElementException;
 
 import static com.github.dockerjava.zerodep.shaded.org.apache.commons.codec.digest.MessageDigestAlgorithms.SHA_256;
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -50,7 +52,7 @@ class EuEntityPermissionIntegrationTest extends BaseIntegrationTest {
         EuEntityPermission invoiceWritePermission = permissions.stream()
                 .filter(e -> e.getPermissionScope() == EuEntityPermissionsQueryPermissionType.INVOICEWRITE)
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NoSuchElementException());
         String revokeReferenceNumber = revokePermission(invoiceWritePermission.getId(), accessToken);
 
         await().atMost(30, SECONDS)

@@ -31,6 +31,7 @@ import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.util.Base64;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -50,7 +51,7 @@ class KsefTokenIntegrationTest extends BaseIntegrationTest {
         // step 1: generate tokens
         KsefTokenRequest request = new KsefTokenRequestBuilder()
                 .withDescription("test description")
-                .withPermissions(List.of(
+                .withPermissions(Arrays.asList(
                         TokenPermissionType.INVOICE_READ,
                         TokenPermissionType.INVOICE_WRITE,
                         TokenPermissionType.CREDENTIALS_READ))
@@ -78,7 +79,7 @@ class KsefTokenIntegrationTest extends BaseIntegrationTest {
         Assertions.assertEquals(AuthenticationTokenStatus.ACTIVE, ksefToken.getStatus());
 
         // step 3: filter active tokens
-        List<AuthenticationTokenStatus> status = List.of(AuthenticationTokenStatus.ACTIVE);
+        List<AuthenticationTokenStatus> status = Arrays.asList(AuthenticationTokenStatus.ACTIVE);
         Integer pageSize = 10;
         QueryTokensResponse tokens = ksefClient.queryKsefTokens(status, StringUtils.EMPTY, null, null, null, pageSize, accessToken);
         List<AuthenticationToken> filteredTokens = tokens.getTokens();
@@ -121,7 +122,7 @@ class KsefTokenIntegrationTest extends BaseIntegrationTest {
         AuthTokensPair authToken = authWithCustomNip(contextNip, contextNip);
         KsefTokenRequest request = new KsefTokenRequestBuilder()
                 .withDescription("test description")
-                .withPermissions(List.of(TokenPermissionType.INVOICE_READ, TokenPermissionType.INVOICE_WRITE))
+                .withPermissions(Arrays.asList(TokenPermissionType.INVOICE_READ, TokenPermissionType.INVOICE_WRITE))
                 .build();
         GenerateTokenResponse ksefToken = ksefClient.generateKsefToken(request, authToken.accessToken());
         AuthenticationChallengeResponse challenge = ksefClient.getAuthChallenge();

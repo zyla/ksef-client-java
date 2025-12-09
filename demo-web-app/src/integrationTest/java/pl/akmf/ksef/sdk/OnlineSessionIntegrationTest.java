@@ -197,7 +197,7 @@ class OnlineSessionIntegrationTest extends BaseIntegrationTest {
         Assertions.assertNull(statusResponse.getFailedInvoiceCount());
         Assertions.assertNotNull(statusResponse.getUpo());
         Assertions.assertEquals(200, (int) statusResponse.getStatus().getCode());
-        UpoPageResponse upoPageResponse = statusResponse.getUpo().getPages().getFirst();
+        UpoPageResponse upoPageResponse = statusResponse.getUpo().getPages().get(0);
         Assertions.assertNotNull(upoPageResponse);
         Assertions.assertNotNull(upoPageResponse.getReferenceNumber());
 
@@ -255,7 +255,7 @@ class OnlineSessionIntegrationTest extends BaseIntegrationTest {
     private SessionInvoiceStatusResponse getOnlineSessionDocuments(String sessionReferenceNumber, String accessToken) throws ApiException {
         SessionInvoicesResponse sessionInvoices = ksefClient.getSessionInvoices(sessionReferenceNumber, null, 10, accessToken);
         Assertions.assertEquals(1, sessionInvoices.getInvoices().size());
-        SessionInvoiceStatusResponse invoice = sessionInvoices.getInvoices().getFirst();
+        SessionInvoiceStatusResponse invoice = sessionInvoices.getInvoices().get(0);
         Assertions.assertNotNull(invoice);
         Assertions.assertNotNull(invoice.getOrdinalNumber());
         Assertions.assertNotNull(invoice.getInvoiceNumber());

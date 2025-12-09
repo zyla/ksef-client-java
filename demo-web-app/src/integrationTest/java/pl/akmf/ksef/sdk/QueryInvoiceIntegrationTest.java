@@ -46,10 +46,15 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Base64;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -116,10 +121,10 @@ class QueryInvoiceIntegrationTest extends BaseIntegrationTest {
         Assertions.assertEquals(400, apiException.getCode());
         ExceptionResponse exceptionResponse = apiException.getExceptionResponse();
         Assertions.assertFalse(exceptionResponse.getException().getExceptionDetailList().isEmpty());
-        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().getFirst();
+        ExceptionDetails details = exceptionResponse.getException().getExceptionDetailList().get(0);
         Assertions.assertEquals(21405, details.getExceptionCode());
         Assertions.assertEquals("Błąd walidacji danych wejściowych.", details.getExceptionDescription());
-        Assertions.assertEquals("'pageSize' must be between 10 and 250. You entered 5.", details.getDetails().getFirst());
+        Assertions.assertEquals("'pageSize' must be between 10 and 250. You entered 5.", details.getDetails().get(0));
     }
 
     private boolean isInvoicesInSessionProcessed(String sessionReferenceNumber, String accessToken) {
@@ -240,10 +245,10 @@ class QueryInvoiceIntegrationTest extends BaseIntegrationTest {
         List<String> invoices = downloadedFiles.keySet()
                 .stream()
                 .filter(fileName -> fileName.endsWith(".xml"))
-                .toList();
+                .collect(Collectors.toList());
 
         Assertions.assertEquals(1, invoices.size());
         Assertions.assertEquals(1, invoicePackageMetadata.getInvoices().size());
-        Assertions.assertTrue(invoices.getFirst().contains(invoicePackageMetadata.getInvoices().getFirst().getKsefNumber()));
+        Assertions.assertTrue(invoices.get(0).contains(invoicePackageMetadata.getInvoices().get(0).getKsefNumber()));
     }
 }

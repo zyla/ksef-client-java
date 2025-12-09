@@ -23,6 +23,7 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -51,7 +52,7 @@ class EnforcementOperationIntegrationTest extends BaseIntegrationTest {
         // Wyszukanie i weryfikacja, że uprawnienie jest widoczne i zawiera oczekiwany zakres
         QueryPersonPermissionsResponse queryGrantedResponse = searchGrantedPermission(authorizedNip, accessToken);
         Assertions.assertEquals(1, queryGrantedResponse.getPermissions().size());
-        PersonPermission grantedPermission = queryGrantedResponse.getPermissions().getFirst();
+        PersonPermission grantedPermission = queryGrantedResponse.getPermissions().get(0);
 
         Assertions.assertEquals(ENFORCEMENTOPERATIONS, grantedPermission.getPermissionScope());
 
@@ -91,7 +92,7 @@ class EnforcementOperationIntegrationTest extends BaseIntegrationTest {
         // Wyszukanie i weryfikacja, że uprawnienie jest widoczne i zawiera oczekiwany zakres
         QueryPersonPermissionsResponse queryGrantedResponse = searchGrantedPermission(authorizedNip, accessToken);
         Assertions.assertEquals(1, queryGrantedResponse.getPermissions().size());
-        PersonPermission grantedPermission = queryGrantedResponse.getPermissions().getFirst();
+        PersonPermission grantedPermission = queryGrantedResponse.getPermissions().get(0);
 
         Assertions.assertEquals(ENFORCEMENTOPERATIONS, grantedPermission.getPermissionScope());
 
@@ -126,7 +127,7 @@ class EnforcementOperationIntegrationTest extends BaseIntegrationTest {
 
     private String grantPermission(String subjectNip, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequest();
-        request.setPermissions(List.of(ENFORCEMENTOPERATIONS));
+        request.setPermissions(Arrays.asList(ENFORCEMENTOPERATIONS));
         request.setSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.NIP, subjectNip));
         request.setDescription("e2e enforement test");
 

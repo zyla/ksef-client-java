@@ -15,6 +15,7 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 public class SearchPersonalGrantPermissionIntegrationTest extends BaseIntegrationTest {
@@ -28,7 +29,7 @@ public class SearchPersonalGrantPermissionIntegrationTest extends BaseIntegratio
         TestDataPermissionRequest testDataPermissionRequest = new TestDataPermissionRequest();
         testDataPermissionRequest.setContextIdentifier(new TestDataContextIdentifier(TestDataContextIdentifier.ContextIdentifierType.NIP, contextNip));
         testDataPermissionRequest.setAuthorizedIdentifier(new TestDataAuthorizedIdentifier(TestDataAuthorizedIdentifier.TestDataAuthorizedIdentifierType.NIP, authNip));
-        testDataPermissionRequest.setPermissions(List.of(new TestDataPermission("test-e2e", TestDataPermission.PermissionType.INVOICE_READ)));
+        testDataPermissionRequest.setPermissions(Arrays.asList(new TestDataPermission("test-e2e", TestDataPermission.PermissionType.INVOICE_READ)));
 
         ksefClient.addTestPermission(testDataPermissionRequest);
 

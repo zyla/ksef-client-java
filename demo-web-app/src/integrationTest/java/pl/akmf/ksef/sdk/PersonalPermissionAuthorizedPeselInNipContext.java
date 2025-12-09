@@ -20,7 +20,10 @@ import pl.akmf.ksef.sdk.configuration.BaseIntegrationTest;
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -52,8 +55,8 @@ class PersonalPermissionAuthorizedPeselInNipContext extends BaseIntegrationTest 
         Assertions.assertEquals(2, grantedPermission.size());
         Assertions.assertTrue(grantedPermission.stream()
                 .map(PersonPermission::getPermissionScope)
-                .toList()
-                .containsAll(List.of(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD)));
+                .collect(Collectors.toList())
+                .containsAll(Arrays.asList(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD)));
 
         //usunięcie uprawnień oraz podmiotu
         grantedPermission.forEach(permission -> {
@@ -88,7 +91,7 @@ class PersonalPermissionAuthorizedPeselInNipContext extends BaseIntegrationTest 
     private String grantPermission(String personValue, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequestBuilder()
                 .withSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.PESEL, personValue))
-                .withPermissions(List.of(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
+                .withPermissions(Arrays.asList(PersonPermissionType.INVOICEWRITE, PersonPermissionType.INVOICEREAD))
                 .withDescription("e2e test grant")
                 .build();
 

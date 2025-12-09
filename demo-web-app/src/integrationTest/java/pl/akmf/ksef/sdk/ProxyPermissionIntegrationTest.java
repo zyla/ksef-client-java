@@ -20,6 +20,7 @@ import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -89,6 +90,6 @@ class ProxyPermissionIntegrationTest extends BaseIntegrationTest {
         return response.getAuthorizationGrants()
                 .stream()
                 .map(EntityAuthorizationGrant::getId)
-                .toList();
+                .collect(Collectors.toList());
     }
 }

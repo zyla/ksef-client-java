@@ -16,6 +16,7 @@ import pl.akmf.ksef.sdk.client.model.permission.search.QueryPersonPermissionsRes
 import pl.akmf.ksef.sdk.util.IdentifierGeneratorUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -52,7 +53,7 @@ public class EnforcementOperationNegativeIntegrationTest extends BatchIntegratio
 
     private String grantPermission(String subjectNip, String accessToken) throws ApiException {
         GrantPersonPermissionsRequest request = new GrantPersonPermissionsRequest();
-        request.setPermissions(List.of(ENFORCEMENTOPERATIONS));
+        request.setPermissions(Arrays.asList(ENFORCEMENTOPERATIONS));
         request.setSubjectIdentifier(new PersonPermissionsSubjectIdentifier(PersonPermissionsSubjectIdentifier.IdentifierType.NIP, subjectNip));
         request.setDescription("e2e enforement test");
 
