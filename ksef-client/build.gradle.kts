@@ -1,6 +1,7 @@
 plugins {
     `java-library`
     `maven-publish`
+    id("com.gradleup.shadow") version "8.3.5"
 }
 
 
@@ -73,6 +74,16 @@ dependencies {
     //qr code
     implementation("com.google.zxing:core:$googleZxing")
     implementation("com.google.zxing:javase:$googleZxing")
+}
+
+tasks.shadowJar {
+    archiveClassifier.set("all")
+    mergeServiceFiles()
+
+    // Exclude signature files from signed JARs (BouncyCastle)
+    exclude("META-INF/*.SF")
+    exclude("META-INF/*.DSA")
+    exclude("META-INF/*.RSA")
 }
 
 tasks.withType<Test> {
